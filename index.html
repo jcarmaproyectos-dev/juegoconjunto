@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2d">
+  <title>Juego conjunto</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <main>
+    <header><p class="eyebrow">JUEGO CONJUNTO</p><h1>Una pequeña aventura comienza aquí.</h1><p>Recoge las estrellas antes de que se acabe el tiempo.</p></header>
+    <section class="game" aria-label="Juego de recoger estrellas">
+      <div class="status"><span>Estrellas <strong id="score">0</strong></span><span>Tiempo <strong id="time">30</strong> s</span></div>
+      <div id="arena" class="arena"><button id="star" class="star" aria-label="Recoger estrella" hidden>★</button><div id="message" class="message"><p id="message-text">¿Cuántas puedes recoger en 30 segundos?</p><button id="start" class="start">Comenzar</button></div></div>
+      <p class="hint">Toca o haz clic en las estrellas para conseguir puntos.</p>
+    </section>
+  </main>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>

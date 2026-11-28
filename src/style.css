@@ -1,0 +1,19 @@
+:root { font-family: system-ui, sans-serif; color: #edf5ff; background: #101a2d; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 75% 5%, #284d65, transparent 40%), #101a2d; }
+main { width: min(960px, 92%); margin: 0 auto; padding: 3rem 0; }
+header { max-width: 620px; }
+.eyebrow { color: #77e2ca; font-size: .8rem; font-weight: 800; letter-spacing: .16em; }
+h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.03; letter-spacing: -.04em; margin: .5rem 0 1rem; }
+header > p:last-child, .hint { color: #b2c3d4; }
+.game { margin-top: 2rem; padding: 1rem; background: #1b2b40; border: 1px solid #385066; border-radius: 1.25rem; }
+.status { display: flex; justify-content: space-between; padding: .4rem .5rem 1rem; }
+.status strong { color: #f9d979; font-size: 1.3rem; }
+.arena { height: min(50vh, 390px); min-height: 260px; position: relative; overflow: hidden; border-radius: .8rem; background: radial-gradient(circle at 50% 80%, #295d68, #14283b 70%); }
+.message { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center; padding: 1rem; }
+.message[hidden], .star[hidden] { display: none; }
+button { font: inherit; cursor: pointer; }
+.start { border: 0; border-radius: 2rem; padding: .85rem 1.6rem; background: #83e6cb; color: #102d2e; font-weight: 800; }
+.star { position: absolute; width: 56px; height: 56px; border: 0; border-radius: 50%; background: #f9d979; color: #654408; font-size: 2rem; box-shadow: 0 0 24px #f9d97980; }
+button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.hint { margin: 1rem .5rem .25rem; font-size: .9rem; }
