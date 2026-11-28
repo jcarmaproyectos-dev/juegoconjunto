@@ -1,8 +1,22 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#182420"><title>Kingdoms of Ash · Valle de Bruma</title><link rel="stylesheet" href="style.css"></head><body>
-<header><b class="brand">♜ &nbsp; KINGDOMS <i>of</i> ASH</b><span>Atlas del reino</span></header>
-<main><div class="heading"><div><small>DOMINIO DE LA FRONTERA</small><h1>Valle de Bruma</h1></div><button id="next">Avanzar jornada →</button></div>
-<div class="stats" id="stats"></div>
-<section class="layout"><article class="mapbox"><div class="bar"><b>Mapa del territorio</b><div><button id="minus" aria-label="Alejar mapa">−</button><button id="plus" aria-label="Acercar mapa">+</button></div></div><div class="atlas"><canvas tabindex="0" aria-label="Mapa. Mueve al explorador con las flechas." id="map"></canvas><span class="compass">▲<br>N</span></div><div class="legend"><span>◆ Explorador</span><span>▧ Dominio propio</span><span>♜ Reino vecino</span></div></article>
-<aside><small>ADMINISTRACIÓN</small><h2>Consejo de la aldea</h2><nav><button data-tab="land">Parcela</button><button data-tab="build">Construir</button><button data-tab="market">Mercado</button></nav><section id="panel"></section><p id="notice" role="status">Empieza recogiendo madera en el bosque junto al campamento.</p></aside></section>
-<section class="inventory"><small>RESERVAS DEL DOMINIO</small><h2>Inventario</h2><div id="stock"></div></section>
-<footer><span id="save"></span><span>Flechas o WASD para moverte · Toca el mapa para inspeccionar</span></footer></main><script type="module" src="game.mjs"></script></body></html>
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#132521"><title>Kingdoms of Ash</title><link rel="stylesheet" href="./style.css"></head>
+<body class="title-screen">
+<canvas id="map" tabindex="0" aria-label="Mundo de Kingdoms of Ash"></canvas>
+<div class="shade"></div>
+<section id="home">
+  <div class="sigil" aria-hidden="true"><i></i><b>♜</b></div>
+  <h1>Kingdoms<span><i>of</i> Ash</span></h1>
+  <div class="ruler" aria-hidden="true">◆</div>
+  <nav><button class="gilt" id="local">Partida local <span>→</span></button><button id="online">Jugar multijugador <span>⇄</span></button><button id="continue">Continuar partida <span>↗</span></button></nav>
+  <div class="utility"><button data-menu="settings">Configuración</button><button data-menu="controls">Controles</button><button data-menu="credits">Créditos</button></div>
+</section>
+<div id="version">KINGDOMS OF ASH &nbsp; / &nbsp; V2.0</div>
+<section id="hud" hidden>
+  <header><div class="banner">♜</div><div><small id="mode"></small><strong id="realm"></strong></div><div class="hudstats" id="stats"></div><button id="pause" title="Pausa (Esc)">Ⅱ</button></header>
+  <div class="cartography"><button id="miniButton" title="Mapa estratégico (M)"><canvas id="mini" width="140" height="94" aria-label="Minimapa"></canvas></button><div><button id="minus" aria-label="Alejar">−</button><span id="coords"></span><button id="plus" aria-label="Acercar">+</button></div></div>
+  <aside id="drawer" hidden><button id="closeDrawer" class="cross" aria-label="Cerrar panel">×</button><small id="section"></small><h2 id="drawerTitle"></h2><div id="panel"></div></aside>
+  <div class="lower"><div id="notice" role="status"></div><nav id="tools"></nav></div>
+  <div id="survival"></div>
+</section>
+<dialog id="dialog"><div id="dialogBody"></div></dialog>
+<script type="module" src="./game.mjs"></script></body></html>

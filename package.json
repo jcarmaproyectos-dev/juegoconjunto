@@ -1,0 +1,23 @@
+{
+  "name": "kingdoms-of-ash",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run dev:local",
+    "dev:local": "python3 -m http.server 8000 --directory docs",
+    "dev:server": "wrangler dev --local",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "test": "node --test tests/*.mjs",
+    "test:online": "node scripts/test-online.mjs",
+    "lint": "node scripts/check.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251118.0",
+    "typescript": "5.9.3",
+    "wrangler": "4.59.2",
+    "ws": "^8.18.3"
+  }
+}

@@ -1,0 +1,151 @@
+"""Smoke test de Chromium. Requiere playwright para Python y Chromium instalado."""
+import argparse
+import functools
+import http.server
+import re
+import shutil
+import socketserver
+import threading
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class QuietHTTP(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+
+def screenshot(page, folder, name):
+    if folder:
+        folder.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=folder / (name + ".png"), animations="disabled")
+
+
+def run(folder):
+    handler = functools.partial(QuietHTTP, directory=str(ROOT / "docs"))
+    with socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        origin = "http://127.0.0.1:" + str(server.server_address[1])
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"), args=["--no-sandbox"])
+        context = browser.new_context(viewport={"width": 1440, "height": 900}, locale="es-ES")
+        page = context.new_page()
+        page.set_default_timeout(5000)
+        errors = []
+        external = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+
+        def intercept(route):
+            if urlsplit(route.request.url).netloc == urlsplit(origin).netloc:
+                route.continue_()
+            else:
+                external.append(route.request.url)
+                route.abort()
+
+        context.route("**/*", intercept)
+        try:
+            page.goto(origin)
+            exercise(page, context, folder)
+            check_legacy(page)
+            page.set_viewport_size({"width": 390, "height": 844})
+            expect(page.locator("#hud")).to_be_visible()
+            screenshot(page, folder, "movil")
+            assert not errors, errors
+            assert not external, external
+            print("Flujo local verificado en Chromium sin peticiones externas.")
+        finally:
+            browser.close()
+            server.shutdown()
+
+
+def exercise(page, context, folder):
+    expect(page.locator("#local")).to_be_visible()
+    page.wait_for_function("document.querySelector('#map').width > 300")
+    screenshot(page, folder, "menu")
+    page.locator("#online").click()
+    expect(page.locator("#dialog")).to_be_visible()
+    screenshot(page, folder, "seleccion-online")
+    page.keyboard.press("Escape")
+    page.locator("#local").click()
+    expect(page.locator("#dialog")).to_be_visible()
+    screenshot(page, folder, "seleccion-local")
+    page.get_by_role("button", name=re.compile("Nueva partida", re.I)).click()
+    page.get_by_label("Nombre del mundo").fill("Valle de prueba")
+    screenshot(page, folder, "fundacion")
+    page.get_by_role("button", name="Fundar reino").click()
+    expect(page.locator("#hud")).to_be_visible()
+    expect(page.locator("#mini")).to_be_visible()
+    screenshot(page, folder, "mundo")
+    page.keyboard.press("b")
+    page.get_by_role("button", name="Colocar Cabaña", exact=True).click()
+    page.mouse.click(720, 450)
+    expect(page.locator("#notice")).to_contain_text("Cabaña en servicio")
+    screenshot(page, folder, "construccion")
+    page.keyboard.press("m")
+    screenshot(page, folder, "atlas")
+    page.locator("#pause").click()
+    page.get_by_role("button", name="Guardar partida").click()
+    check_saves(page)
+    page.reload()
+    page.locator("#continue").click()
+    expect(page.locator("#realm")).to_contain_text("Marca de Bruma")
+
+
+def check_saves(page):
+    result = page.evaluate("""async () => {
+      const saves = await import('./saves.mjs');
+      const slots = await saves.listSaves();
+      if (!slots.length) throw Error('No se ha guardado la partida');
+      const {id, name} = slots[0];
+      const original = await saves.loadSave(id);
+      const file = new File([JSON.stringify({
+        format:'kingdoms-of-ash', version:2, name, state:original
+      })], 'partida.json');
+      const importedId = await saves.importSave(file);
+      const imported = await saves.loadSave(importedId);
+      const copy = structuredClone(imported);
+      copy.day++;
+      await saves.saveGame(importedId, name, copy);
+      const restored = await saves.restoreBackup(importedId);
+      await saves.deleteSave(importedId);
+      const remaining = await saves.listSaves();
+      return importedId !== id && imported.seed === original.seed &&
+        imported.stock.wood === original.stock.wood &&
+        restored.day === original.day && remaining.length === slots.length;
+    }""")
+    assert result, "Error de importación, copia de seguridad o borrado de la copia"
+
+
+def check_legacy(page):
+    migrated = page.evaluate("""async () => {
+      const {create} = await import('./world.mjs');
+      const {loadSave} = await import('./saves.mjs');
+      const legacy = create(87);
+      delete legacy.version;
+      delete legacy.player;
+      delete legacy.stock.grain;
+      delete legacy.stock.flour;
+      delete legacy.npc.grain;
+      delete legacy.npc.flour;
+      legacy.cells[legacy.pos].build = 'house';
+      legacy.cells.forEach(cell => delete cell.structures);
+      localStorage.setItem('kingdoms-of-ash-v1', JSON.stringify(legacy));
+      // A fresh module instance runs the one-time migration again.
+      const fresh = await import('./saves.mjs?check=migration');
+      await fresh.listSaves();
+      const world = await loadSave('legacy');
+      return world?.version === 2 && world.stock.grain === 0 &&
+        world.cells[world.pos].structures[0]?.key === 'house' &&
+        Boolean(localStorage.getItem('kingdoms-of-ash-v1'));
+    }""")
+    assert migrated, "La migración debe conservar edificios y el original de V1."
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--screenshots", type=Path)
+    options = parser.parse_args()
+    run(options.screenshots)
