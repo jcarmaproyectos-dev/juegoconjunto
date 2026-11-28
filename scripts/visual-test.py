@@ -15,6 +15,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class QuietHTTP(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        # Emulate the repository subpath used by GitHub Pages.
+        if not path.startswith("/juegoconjunto/"):
+            return str(ROOT / "docs" / "__missing__")
+        return super().translate_path(path.removeprefix("/juegoconjunto"))
+
     def log_message(self, *_):
         pass
 
@@ -47,7 +53,8 @@ def run(folder):
 
         context.route("**/*", intercept)
         try:
-            page.goto(origin)
+            page.goto(origin + "/juegoconjunto/")
+            assert page.locator("body").evaluate("(body) => getComputedStyle(body).backgroundImage").find("/v2/assets/bruma.png") >= 0
             exercise(page, context, folder)
             check_legacy(page)
             page.set_viewport_size({"width": 390, "height": 844})
@@ -65,6 +72,11 @@ def exercise(page, context, folder):
     expect(page.locator("#local")).to_be_visible()
     page.wait_for_function("document.querySelector('#map').width > 300")
     screenshot(page, folder, "menu")
+    for label in ("Configuración", "Controles", "Créditos"):
+        page.get_by_role("button", name=label, exact=True).click()
+        expect(page.locator("#dialog").get_by_role("heading", name=label)).to_be_visible()
+        page.get_by_role("button", name="Volver", exact=True).click()
+        expect(page.locator("#dialog")).to_be_hidden()
     page.locator("#online").click()
     expect(page.locator("#dialog")).to_be_visible()
     screenshot(page, folder, "seleccion-online")
@@ -96,7 +108,7 @@ def exercise(page, context, folder):
 
 def check_saves(page):
     result = page.evaluate("""async () => {
-      const saves = await import('./saves.mjs');
+      const saves = await import('./v2/saves.js');
       const slots = await saves.listSaves();
       if (!slots.length) throw Error('No se ha guardado la partida');
       const {id, name} = slots[0];
@@ -121,8 +133,8 @@ def check_saves(page):
 
 def check_legacy(page):
     migrated = page.evaluate("""async () => {
-      const {create} = await import('./world.mjs');
-      const {loadSave} = await import('./saves.mjs');
+      const {create} = await import('./v2/world.js');
+      const {loadSave} = await import('./v2/saves.js');
       const legacy = create(87);
       delete legacy.version;
       delete legacy.player;
@@ -134,7 +146,7 @@ def check_legacy(page):
       legacy.cells.forEach(cell => delete cell.structures);
       localStorage.setItem('kingdoms-of-ash-v1', JSON.stringify(legacy));
       // A fresh module instance runs the one-time migration again.
-      const fresh = await import('./saves.mjs?check=migration');
+      const fresh = await import('./v2/saves.js?check=migration');
       await fresh.listSaves();
       const world = await loadSave('legacy');
       return world?.version === 2 && world.stock.grain === 0 &&

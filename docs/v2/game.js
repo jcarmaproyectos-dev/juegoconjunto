@@ -1,8 +1,8 @@
-import * as W from './world.mjs';
-import {draw,drawMinimap} from './map.mjs';
-import {listSaves,loadSave,saveGame,deleteSave,exportSave,importSave,renameSave,restoreBackup} from './saves.mjs';
-import {connectOnline} from './net.mjs';
-import {realmInfo,marketPrice} from './strategy.mjs';
+import * as W from './world.js';
+import {draw,drawMinimap} from './map.js';
+import {listSaves,loadSave,saveGame,deleteSave,exportSave,importSave,renameSave,restoreBackup} from './saves.js';
+import {connectOnline} from './net.js';
+import {realmInfo,marketPrice} from './strategy.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('map'),dialog=$('dialog'),keys=new Set();

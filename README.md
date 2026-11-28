@@ -25,7 +25,7 @@ Prototipo jugable de supervivencia y estrategia medieval. Explora con el persona
 
 ## Arquitectura y guardados
 
-`docs/hex.mjs` convierte coordenadas axiales y cúbicas y calcula vecinos, rutas y fronteras. El mundo inicial tiene 40 × 40 hexágonos y cada celda puede contener edificios en coordenadas continuas. El Canvas 2D de `docs/map.mjs` dibuja terreno, sprites originales, cámara, minimapa y vista estratégica. `docs/world.mjs` y `docs/strategy.mjs` contienen las reglas compartidas por el navegador y el servidor.
+`docs/v2/hex.js` convierte coordenadas axiales y cúbicas y calcula vecinos, rutas y fronteras. El mundo inicial tiene 40 × 40 hexágonos y cada celda puede contener edificios en coordenadas continuas. El Canvas 2D de `docs/v2/map.js` dibuja terreno, sprites originales, cámara, minimapa y vista estratégica. `docs/v2/world.js` y `docs/v2/strategy.js` contienen las reglas compartidas por el navegador y el servidor.
 
 El modo local ejecuta la simulación en el navegador. Usa IndexedDB para guardar ranuras y copias anteriores, con importación y exportación JSON. En el mismo origen, la partida V1 se incorpora como una ranura y conserva su copia de origen. Para trasladar una partida V2 a otra URL, expórtala e impórtala en el navegador de destino.
 

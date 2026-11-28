@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {act,advance,create,id,capacity,housing} from '../docs/world.mjs';
+import {act,advance,create,id,capacity,housing} from '../docs/v2/world.js';
 test('recolección, construcción, vivienda y alimentación',()=>{
   const s=create(12), wood=id(18,19);
   act(s,wood,'gather');assert.equal(s.stock.wood,13);

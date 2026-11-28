@@ -1,5 +1,5 @@
 // World snapshots and their preceding revision are committed in one IndexedDB transaction.
-import {upgrade, names, buildings, size} from './world.mjs';
+import {upgrade, names, buildings, size} from './world.js';
 
 let opened;
 function database() {

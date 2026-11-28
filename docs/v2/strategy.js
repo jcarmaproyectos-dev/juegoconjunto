@@ -1,5 +1,5 @@
 // Strategic rules are shared by the local simulation and the authoritative world.
-import {size,id,distance,prices} from './world.mjs';
+import {size,id,distance,prices} from './world.js';
 
 const provinces=['Páramos','Marcas','Valles','Puertos','Altos'];
 const districts=['de Ceniza','de Cal','de Bruma','del Fresno','de Sal'];

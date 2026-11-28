@@ -1,5 +1,5 @@
-import {HEX_SIZE,axialToWorld,worldToAxial,getHexDistance,getHexNeighbors} from './hex.mjs';
-import {strategyAct,strategyDay,marketPrice,soldiers,initStrategy} from './strategy.mjs';
+import {HEX_SIZE,axialToWorld,worldToAxial,getHexDistance,getHexNeighbors} from './hex.js';
+import {strategyAct,strategyDay,marketPrice,soldiers,initStrategy} from './strategy.js';
 
 export const names = {wood:'Madera', stone:'Piedra', food:'Víveres', ore:'Mineral', boards:'Tablones', coal:'Carbón', iron:'Hierro', tools:'Herramientas',grain:'Grano',flour:'Harina'};
 export const prices = {wood:2, stone:3, food:2, ore:4, boards:5, coal:5, iron:12, tools:20,grain:2,flour:4};

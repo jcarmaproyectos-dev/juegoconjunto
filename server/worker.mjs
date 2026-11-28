@@ -1,4 +1,4 @@
-import * as engine from '../docs/world.mjs';
+import * as engine from '../docs/v2/world.js';
 
 const ROOM = 'valle-de-bruma-v2';
 const chunkSize = 64;
