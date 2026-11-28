@@ -1,0 +1,4334 @@
+# KINGDOMS OF ASH
+## MASTER GAME DESIGN DOCUMENT — Diseño integral de un videojuego de gran estrategia, supervivencia, economía y conquista multijugador
+
+## 1. OBJETIVO GENERAL DEL PROYECTO
+
+Actúa como un equipo profesional de desarrollo de videojuegos compuesto por diseñadores de gameplay, economistas especializados en economías virtuales, desarrolladores de videojuegos multijugador, diseñadores de interfaces, programadores de simulación, artistas especializados en pixel art y expertos en sistemas de gran estrategia.
+
+Diseña y desarrolla un videojuego original denominado provisionalmente KINGDOMS OF ASH, un juego multijugador de mundo abierto, persistente y procedural que combine los siguientes géneros:
+
+- Gran estrategia.
+- Supervivencia.
+- Construcción de ciudades.
+- Gestión de civilizaciones.
+- Simulación económica.
+- Gestión política.
+- Diplomacia internacional.
+- Conquista territorial.
+- Estrategia militar.
+- Exploración.
+- Automatización industrial.
+- Comercio multijugador.
+- Gestión de recursos naturales.
+- RPG de mundo abierto.
+- Sandbox medieval.
+
+El videojuego debe inspirarse conceptualmente en:
+
+- Europa Universalis V: profundidad económica, mercados regionales, población, instituciones, estamentos, control territorial, diplomacia, fiscalidad y política internacional.
+- Minecraft: libertad de construcción, supervivencia, exploración y recolección.
+- RimWorld: población, necesidades, profesiones y acontecimientos emergentes.
+- Factorio: cadenas de producción, automatización y optimización logística.
+- Civilization VI: desarrollo de civilizaciones, especialización regional y tecnologías.
+- Crusader Kings III: política interna, personajes, dinastías, intrigas y vasallaje.
+- Mount & Blade II: Bannerlord: ejércitos, guerras, comercio y control de asentamientos.
+- Albion Online: economía entre jugadores, territorios, gremios y recursos transportables.
+- Victoria 3: industrialización, grupos sociales, fiscalidad y relaciones económicas.
+- Songs of Syx: crecimiento de ciudades, población y gestión de grandes civilizaciones.
+- Dwarf Fortress: profundidad de simulación y acontecimientos emergentes.
+- Anno 1800: cadenas productivas, ciudades y comercio marítimo.
+- Foxhole: logística militar y cooperación entre jugadores.
+- Kenshi: mundo abierto, facciones autónomas y libertad de acción.
+
+No copiar directamente mapas, código, interfaces, personajes, recursos gráficos ni elementos protegidos de estos videojuegos. Utilizar sus principios de diseño como inspiración para desarrollar sistemas originales.
+
+El objetivo principal es crear un mundo vivo en el que cada jugador pueda comenzar siendo un superviviente con recursos mínimos y terminar gobernando una gran civilización, un imperio militar, una potencia industrial, una república comercial o una organización económica internacional.
+
+No debe existir una única forma correcta de jugar.
+
+Un jugador debe poder prosperar mediante la guerra, la diplomacia, la agricultura, el comercio, la banca, la industria, la minería, la tecnología, la exploración o la cooperación internacional.
+
+El juego debe generar historias de forma orgánica mediante la interacción de sus sistemas, sin depender exclusivamente de misiones predefinidas.
+
+---
+
+# 2. FILOSOFÍA FUNDAMENTAL DE DISEÑO
+
+Todos los sistemas deben estar conectados entre sí.
+
+La economía debe depender de los recursos naturales, la población, la tecnología, el transporte, las decisiones políticas y el comercio.
+
+La guerra debe depender de la economía, los suministros, la población, la industria, la geografía y la diplomacia.
+
+La expansión territorial debe generar oportunidades, pero también costes administrativos, problemas de control y nuevas necesidades.
+
+La población debe ser una parte fundamental de la economía y no únicamente una estadística decorativa.
+
+Los recursos deben tener utilidad real dentro de múltiples sistemas.
+
+Evitar mecánicas aisladas que no produzcan consecuencias sobre el resto del mundo.
+
+Ejemplo de interacción sistémica:
+
+Un reino declara la guerra a otro. Moviliza a miles de agricultores para convertirlos en soldados. La producción agrícola disminuye. El precio del trigo aumenta. Las ciudades empiezan a sufrir escasez. El gobierno incrementa las importaciones. Los comerciantes extranjeros se enriquecen. El reino comienza a endeudarse. Los impuestos suben. La población se descontenta. Algunas provincias se rebelan. Un tercer reino aprovecha la situación para negociar concesiones económicas.
+
+Este tipo de situaciones debe surgir naturalmente de la simulación.
+
+Principios fundamentales:
+
+1. Fácil de aprender, difícil de dominar.
+2. Complejidad progresiva.
+3. Libertad de especialización.
+4. Economía basada en bienes reales.
+5. Consecuencias persistentes.
+6. Importancia de la geografía.
+7. Competencia y cooperación igualmente viables.
+8. Expansión territorial con costes reales.
+9. Protección frente a comportamientos destructivos abusivos.
+10. Automatización configurable.
+11. Información clara y transparente.
+12. Ausencia de ventajas competitivas comprables con dinero real.
+
+---
+
+# 3. DIRECCIÓN ARTÍSTICA
+
+Utilizar una estética pixel art medieval fantástica de alta calidad.
+
+El juego debe tener una perspectiva cenital o cenital ligeramente inclinada, con un mundo compuesto por tiles de aproximadamente 32 × 32 píxeles.
+
+Incluir:
+
+- Bosques densos.
+- Montañas nevadas.
+- Ríos animados.
+- Océanos.
+- Lagos.
+- Desiertos.
+- Pantanos.
+- Volcanes.
+- Llanuras agrícolas.
+- Ciudades amuralladas.
+- Castillos.
+- Aldeas.
+- Puertos.
+- Minas.
+- Ruinas antiguas.
+- Caminos de tierra.
+- Carreteras empedradas.
+- Puentes.
+- Torres de vigilancia.
+- Edificios industriales.
+- Mercados llenos de actividad.
+- Caravanas comerciales.
+- Ejércitos en movimiento.
+- Barcos navegando.
+- Campos de cultivo animados.
+- Trabajadores realizando sus tareas.
+
+La iluminación debe cambiar según la hora del día, las estaciones y las condiciones meteorológicas.
+
+Las ciudades deben parecer vivas. Los habitantes deben desplazarse visualmente, trabajar, transportar mercancías y utilizar los edificios.
+
+La apariencia de las construcciones debe evolucionar con el desarrollo tecnológico y económico.
+
+Una pequeña aldea debe verse claramente diferente de una capital imperial.
+
+La estética debe combinar una atmósfera medieval acogedora con zonas oscuras, peligrosas y misteriosas.
+
+No utilizar una interfaz genérica de juego móvil ni una estética excesivamente caricaturesca.
+
+Priorizar una presentación elegante, detallada, legible y coherente.
+
+---
+
+# 4. ESTRUCTURA DEL MUNDO
+
+Crear un mundo persistente compartido por numerosos jugadores.
+
+El mapa debe ser procedural, generado mediante una semilla reproducible y dividido en una jerarquía territorial.
+
+Jerarquía:
+
+- Mundo.
+- Continentes.
+- Regiones.
+- Provincias.
+- Distritos.
+- Parcelas territoriales.
+- Tiles individuales.
+
+Cada parcela territorial debe contener múltiples tiles construibles.
+
+Las provincias deben agrupar parcelas con características geográficas, administrativas y económicas comunes.
+
+Cada tile debe almacenar información relativa a:
+
+- Tipo de terreno.
+- Altitud.
+- Humedad.
+- Temperatura.
+- Fertilidad.
+- Vegetación.
+- Agua disponible.
+- Recursos superficiales.
+- Recursos subterráneos.
+- Propietario.
+- Edificio existente.
+- Infraestructura.
+- Contaminación.
+- Riesgos naturales.
+- Estado de exploración.
+- Accesibilidad.
+- Coste de movimiento.
+
+Los mapas deben tener una geografía coherente.
+
+Los ríos deben seguir desniveles y desembocar en lagos u océanos. Las montañas deben formar cordilleras. Los desiertos, bosques y tundras deben aparecer según condiciones climáticas plausibles.
+
+Evitar una distribución completamente aleatoria de recursos.
+
+La ubicación de un reino debe determinar sus oportunidades económicas y militares.
+
+Los recursos estratégicos deben estar distribuidos de forma desigual, fomentando el comercio, la exploración y los conflictos territoriales.
+
+El mundo debe incluir territorios:
+
+- Salvajes.
+- Neutrales.
+- Colonizables.
+- Controlados por jugadores.
+- Controlados por NPC.
+- Disputados.
+- Ocupados militarmente.
+- Protegidos por entidades internacionales.
+- Pertenecientes a reinos boss.
+- Desconocidos.
+- Temporalmente inhabitables.
+
+El mapa debe poder ampliarse en temporadas o expansiones mediante nuevos continentes, islas y regiones inexploradas.
+
+---
+
+# 5. ESCALAS DE JUGABILIDAD
+
+Implementar cuatro niveles de visualización interconectados.
+
+## 5.1. Vista de personaje
+
+El jugador controla directamente a su personaje.
+
+Puede:
+
+- Caminar.
+- Correr.
+- Nadar.
+- Recolectar.
+- Talar árboles.
+- Minar.
+- Cazar.
+- Pescar.
+- Fabricar herramientas.
+- Combatir.
+- Explorar ruinas.
+- Interactuar con NPC.
+- Construir manualmente.
+- Transportar recursos.
+- Utilizar monturas.
+- Visitar otros reinos.
+
+Esta vista debe proporcionar una experiencia de supervivencia y aventura.
+
+## 5.2. Vista de ciudad
+
+Permite gestionar construcciones, trabajadores, distritos, producción, almacenes, viviendas y servicios públicos.
+
+El jugador puede colocar edificios libremente, diseñar calles, organizar zonas industriales y gestionar la expansión urbana.
+
+## 5.3. Vista de reino
+
+Inspirada en los juegos de gran estrategia.
+
+Permite administrar provincias, gobernadores, impuestos, población, producción nacional, infraestructuras, ejércitos, presupuestos y estabilidad.
+
+## 5.4. Vista mundial
+
+Permite visualizar:
+
+- Fronteras.
+- Relaciones diplomáticas.
+- Alianzas.
+- Guerras.
+- Imperios.
+- Mercados regionales.
+- Rutas comerciales.
+- Recursos estratégicos.
+- Reinos boss.
+- Movimientos militares conocidos.
+- Zonas de influencia.
+- Instituciones.
+- Flujos migratorios.
+- Precios internacionales.
+- Bloqueos y embargos.
+
+La transición entre vistas debe ser fluida mediante zoom continuo o niveles de zoom claramente conectados.
+
+Los edificios, habitantes y ejércitos visibles en las diferentes escalas deben representar la misma simulación subyacente.
+
+---
+
+# 6. CREACIÓN DEL PERSONAJE Y DEL REINO
+
+Al comenzar, cada jugador debe crear su personaje y definir su futuro reino.
+
+Opciones iniciales:
+
+- Nombre del personaje.
+- Apariencia.
+- Nombre del reino.
+- Bandera.
+- Escudo.
+- Colores nacionales.
+- Cultura inicial.
+- Lema.
+- Bonificación de origen moderada.
+- Región de aparición entre las disponibles.
+
+El jugador no debe comenzar con una civilización desarrollada.
+
+Debe recibir:
+
+- Herramientas básicas.
+- Una pequeña cantidad de alimentos.
+- Materiales iniciales limitados.
+- Un grupo reducido de colonos.
+- Una parcela inicial.
+- Una protección temporal para principiantes.
+
+Los primeros objetivos son encontrar agua, construir refugios, conseguir alimentos y establecer una base productiva.
+
+Posteriormente debe construir un centro de asentamiento, que funcionará como núcleo de su territorio.
+
+La capital inicial puede evolucionar:
+
+Campamento → Aldea → Pueblo → Ciudad → Capital → Metrópolis → Capital imperial.
+
+Cada evolución debe requerir población, infraestructuras, desarrollo económico, capacidad administrativa y materiales, no únicamente dinero.
+
+---
+
+# 7. SUPERVIVENCIA PERSONAL
+
+El personaje controlado por el jugador debe tener:
+
+- Salud.
+- Hambre.
+- Sed.
+- Resistencia.
+- Temperatura corporal.
+- Fatiga.
+- Inventario.
+- Capacidad de carga.
+- Equipamiento.
+- Estado de heridas.
+- Habilidades.
+
+Las condiciones ambientales deben influir en la supervivencia.
+
+En climas fríos se necesitan ropa adecuada, refugio y combustible.
+
+En climas cálidos aumenta el consumo de agua.
+
+Explorar minas profundas requiere iluminación, herramientas y preparación.
+
+El personaje puede especializarse en habilidades como minería, agricultura, herrería, construcción, combate, comercio, navegación, exploración y medicina.
+
+La progresión personal debe complementar la progresión del reino, pero no obligar al jugador a realizar manualmente tareas repetitivas durante las etapas avanzadas.
+
+A medida que el reino crece, las tareas pueden delegarse en trabajadores, funcionarios y sistemas de automatización.
+
+La muerte del personaje no debe destruir automáticamente todo el reino. Debe existir un sistema de recuperación con consecuencias razonables.
+
+---
+
+# 8. SISTEMA DE PROPIEDAD TERRITORIAL
+
+El territorio no debe limitarse a una frontera de color.
+
+Cada parcela debe tener un propietario legal, un controlador efectivo, una autoridad administrativa y un nivel de integración.
+
+Diferenciar entre:
+
+- Soberanía legal.
+- Ocupación militar.
+- Control administrativo.
+- Influencia económica.
+- Influencia cultural.
+- Derechos de explotación.
+- Propiedad de edificios.
+- Derechos de tránsito.
+- Concesiones comerciales.
+
+Un reino puede ser propietario de una mina situada en otro reino mediante una concesión sin controlar políticamente el territorio.
+
+Un jugador puede ocupar una provincia militarmente sin ser todavía su propietario legal.
+
+Las parcelas pueden adquirirse mediante:
+
+- Colonización.
+- Compra.
+- Conquista.
+- Tratados.
+- Intercambios.
+- Anexión.
+- Integración de vasallos.
+- Arbitraje internacional.
+- Fundaciones conjuntas.
+- Cesiones temporales.
+
+La expansión debe requerir continuidad territorial o conexiones marítimas y administrativas válidas.
+
+Las parcelas aisladas deben ser más caras y difíciles de mantener.
+
+Implementar mecanismos para evitar la apropiación indiscriminada de grandes cantidades de territorio vacío.
+
+Las tierras abandonadas durante periodos prolongados pueden perder control y quedar sujetas a reclamación mediante reglas públicas y periodos de aviso.
+
+---
+
+# 9. CONTROL TERRITORIAL REAL
+
+Implementar un sistema de control territorial inspirado en Europa Universalis V.
+
+Cada parcela y provincia debe tener un valor de control entre 0 y 100.
+
+Poseer un territorio no significa controlarlo completamente.
+
+El control debe depender de:
+
+- Proximidad efectiva a la capital.
+- Calidad de las carreteras.
+- Acceso fluvial y marítimo.
+- Presencia militar.
+- Capacidad administrativa.
+- Gobernadores.
+- Edificios gubernamentales.
+- Lealtad de la población.
+- Seguridad.
+- Corrupción.
+- Compatibilidad cultural.
+- Integración política.
+- Prosperidad.
+- Autonomía local.
+- Actividad rebelde.
+- Existencia de rutas de comunicación.
+
+Ejemplo de fórmula conceptual:
+
+Control efectivo = límite entre 0 y 100 de (control base + infraestructura + administración + seguridad + legitimidad − distancia − corrupción − resistencia).
+
+Los valores deben ser ajustables desde archivos de configuración.
+
+El control debe afectar directamente a:
+
+- Recaudación fiscal.
+- Capacidad de reclutamiento.
+- Producción disponible para el gobierno.
+- Aplicación de leyes.
+- Velocidad de construcción.
+- Seguridad de las rutas.
+- Riesgo de rebelión.
+- Capacidad de imponer aranceles.
+- Costes de administración.
+
+Una provincia con una gran economía y un control bajo puede ser poco rentable para el gobierno central.
+
+Sin embargo, la producción privada no debe desaparecer artificialmente por el mero hecho de que el Estado tenga poco control.
+
+Distinguir entre riqueza producida localmente, riqueza accesible al gobierno y riqueza perteneciente a ciudadanos o comerciantes.
+
+Esto debe hacer que un reino pequeño y bien administrado pueda competir con un imperio enorme y desorganizado.
+
+---
+
+# 10. PROXIMIDAD A LA CAPITAL Y COMUNICACIONES
+
+La distancia administrativa debe calcularse mediante rutas reales, no únicamente mediante distancia en línea recta.
+
+Una provincia situada al otro lado de una cordillera puede resultar administrativamente más lejana que una provincia conectada por un río navegable.
+
+Cada conexión debe tener costes según:
+
+- Distancia.
+- Terreno.
+- Infraestructura.
+- Clima.
+- Seguridad.
+- Capacidad de transporte.
+- Fronteras.
+- Permisos de tránsito.
+- Medios de transporte disponibles.
+
+Construir carreteras, puentes, puertos y canales debe mejorar la proximidad efectiva.
+
+Permitir fundar capitales regionales, centros administrativos, ciudades provinciales y redes de mensajería.
+
+Los grandes imperios pueden organizarse mediante gobernadores y subdivisiones administrativas.
+
+Cambiar la capital debe ser posible, pero debe tener costes, tiempo de adaptación y consecuencias políticas.
+
+Una capital costera puede facilitar el control marítimo, mientras que una capital central puede facilitar la administración terrestre.
+
+---
+
+# 11. INTEGRACIÓN TERRITORIAL
+
+Cada territorio conquistado debe atravesar diferentes estados:
+
+1. Ocupación militar.
+2. Administración provisional.
+3. Territorio dependiente.
+4. Provincia parcialmente integrada.
+5. Provincia plenamente integrada.
+6. Territorio central consolidado.
+
+La integración debe requerir tiempo, funcionarios, recursos, infraestructura y aceptación de la población.
+
+Las provincias recién conquistadas pueden tener:
+
+- Resistencia política.
+- Pérdida de población.
+- Menor recaudación.
+- Costes de reparación.
+- Destrucción de infraestructuras.
+- Contrabando.
+- Deslealtad.
+- Interferencia extranjera.
+
+El jugador puede elegir entre integración directa, autonomía, gobierno regional, vasallaje o administración compartida.
+
+Una integración demasiado rápida puede aumentar la tensión política.
+
+Las provincias deben conservar parte de su identidad cultural y económica después de cambiar de propietario.
+
+---
+
+# 12. POBLACIÓN Y DEMOGRAFÍA
+
+La población debe ser uno de los sistemas centrales del juego.
+
+Inspirarse en el modelo de poblaciones de Europa Universalis V, adaptándolo a un mundo construido por jugadores.
+
+Cada asentamiento debe contener grupos de población con atributos como:
+
+- Número de habitantes.
+- Edad.
+- Cultura.
+- Religión o tradición.
+- Clase social.
+- Profesión.
+- Nivel educativo.
+- Riqueza.
+- Salud.
+- Felicidad.
+- Lealtad.
+- Necesidades.
+- Capacidad laboral.
+- Situación migratoria.
+
+No es necesario simular individualmente a millones de habitantes. Utilizar grupos demográficos agregados para la simulación estratégica y NPC representativos para la visualización local.
+
+La población debe cambiar mediante:
+
+- Nacimientos.
+- Fallecimientos.
+- Migración.
+- Enfermedades.
+- Guerras.
+- Promoción social.
+- Descenso social.
+- Urbanización.
+- Educación.
+- Cambios profesionales.
+- Crisis económicas.
+
+Los ciudadanos deben formar hogares con ingresos, gastos, necesidades y capacidad de ahorro.
+
+El crecimiento demográfico debe depender de la alimentación, la vivienda, la seguridad y la salud.
+
+Las ciudades no pueden crecer infinitamente sin infraestructura.
+
+Debe existir una capacidad residencial y de servicios que pueda ampliarse mediante inversión.
+
+La población es necesaria para:
+
+- Explotar recursos.
+- Trabajar en edificios.
+- Crear empresas.
+- Mantener ejércitos.
+- Pagar impuestos.
+- Consumir productos.
+- Investigar.
+- Administrar provincias.
+- Transportar mercancías.
+
+Si un jugador moviliza demasiados trabajadores como soldados, su economía debe verse afectada.
+
+Los soldados fallecidos deben representar pérdidas demográficas reales, no unidades que reaparecen gratuitamente.
+
+---
+
+# 13. CLASES SOCIALES Y ESTAMENTOS
+
+Crear un sistema de grupos sociales con intereses económicos y políticos.
+
+Estamentos principales:
+
+## Campesinado
+
+Interesado en alimentos asequibles, acceso a tierras, impuestos moderados y estabilidad.
+
+## Trabajadores
+
+Interesados en empleo, salarios, vivienda y seguridad laboral.
+
+## Artesanos
+
+Interesados en materiales, mercados, herramientas y protección de sus actividades productivas.
+
+## Burguesía comercial
+
+Interesada en libre comercio, beneficios, derechos de propiedad, rutas seguras y menores aranceles.
+
+## Nobleza
+
+Interesada en tierras, privilegios, influencia política, posiciones militares y autonomía.
+
+## Clero
+
+Interesado en instituciones religiosas, educación, tradiciones e influencia social.
+
+## Funcionariado
+
+Interesado en salarios, estabilidad institucional, autoridad administrativa y recursos públicos.
+
+## Militares
+
+Interesados en equipamiento, salarios, reconocimiento y financiación defensiva.
+
+## Intelectuales
+
+Interesados en educación, investigación, libertad académica y modernización.
+
+Cada estamento debe tener riqueza, influencia, satisfacción, poder político y nivel de organización.
+
+El gobierno puede conceder privilegios a determinados grupos a cambio de apoyo.
+
+Ejemplos:
+
+- Exenciones fiscales.
+- Derechos comerciales exclusivos.
+- Autonomía judicial.
+- Concesiones mineras.
+- Derechos de propiedad especiales.
+- Puestos en el gobierno.
+- Monopolios.
+- Financiación estatal.
+
+Conceder privilegios puede resolver problemas inmediatos, pero crear dependencias políticas a largo plazo.
+
+Revocar privilegios puede fortalecer al Estado, pero generar oposición.
+
+Los grupos sociales pueden formar movimientos políticos, organizar huelgas, exigir reformas o apoyar rebeliones.
+
+---
+
+# 14. NECESIDADES DE LA POBLACIÓN
+
+Separar necesidades en diferentes categorías.
+
+Necesidades básicas:
+
+- Alimentos.
+- Agua.
+- Vivienda.
+- Ropa.
+- Calefacción.
+- Salud.
+- Seguridad.
+
+Necesidades de desarrollo:
+
+- Educación.
+- Herramientas.
+- Transporte.
+- Mobiliario.
+- Servicios urbanos.
+- Atención médica avanzada.
+
+Necesidades de lujo:
+
+- Vino.
+- Especias.
+- Joyas.
+- Seda.
+- Perfumes.
+- Libros.
+- Entretenimiento.
+- Productos importados.
+- Obras de arte.
+
+El consumo debe depender del poder adquisitivo y de la clase social.
+
+Los ciudadanos ricos deben consumir más productos elaborados y de lujo.
+
+Los ciudadanos pobres deben priorizar la supervivencia.
+
+La escasez debe afectar al nivel de vida, la salud, la productividad, la migración y la estabilidad.
+
+No utilizar la felicidad como una estadística aislada. Debe derivarse de condiciones económicas y sociales identificables.
+
+El jugador debe poder consultar por qué está descontenta una población y qué recursos necesita para mejorar su situación.
+
+---
+
+# 15. MERCADO LABORAL
+
+Los edificios necesitan trabajadores.
+
+Implementar asignación manual y automática de empleo.
+
+Cada profesión debe tener:
+
+- Salario.
+- Requisitos educativos.
+- Herramientas necesarias.
+- Productividad.
+- Riesgo laboral.
+- Horario o capacidad de trabajo.
+- Demanda de trabajadores.
+
+Las empresas y edificios deben competir por trabajadores disponibles.
+
+Una mina situada en una región despoblada puede tener grandes reservas, pero resultar poco rentable si no consigue empleados.
+
+Construir viviendas cerca de centros industriales debe facilitar la contratación.
+
+Los salarios pueden establecerse manualmente, por sectores o mediante mecanismos automáticos de mercado.
+
+Los trabajadores pueden cambiar de profesión progresivamente.
+
+La educación debe permitir acceder a profesiones avanzadas.
+
+Los desempleados pueden buscar empleo, emigrar o depender de asistencia pública.
+
+La escasez de mano de obra debe incentivar la automatización, la inmigración y las mejoras de productividad.
+
+---
+
+# 16. MIGRACIÓN
+
+Permitir movimientos de población entre asentamientos, provincias y reinos.
+
+La migración debe depender de:
+
+- Salarios.
+- Disponibilidad de trabajo.
+- Coste de vida.
+- Vivienda disponible.
+- Seguridad.
+- Impuestos.
+- Guerras.
+- Epidemias.
+- Afinidad cultural.
+- Libertades.
+- Infraestructura.
+- Políticas migratorias.
+
+Un reino rico y seguro puede atraer habitantes de otros jugadores.
+
+Un reino con guerras continuas, hambre y fiscalidad excesiva puede perder población.
+
+Los jugadores pueden establecer políticas migratorias abiertas, reguladas o restrictivas.
+
+La emigración no debe ser instantánea ni ilimitada.
+
+El desplazamiento debe tener tiempo y costes.
+
+Los refugiados de guerra deben poder asentarse en regiones vecinas, creando desafíos y oportunidades económicas.
+
+---
+
+# 17. RECURSOS NATURALES
+
+Crear un catálogo amplio de recursos distribuido geográficamente.
+
+## Recursos forestales
+
+Madera blanda, madera dura, leña, resina, corcho, frutos silvestres, hierbas, hongos y plantas medicinales.
+
+## Recursos minerales
+
+Piedra, granito, mármol, arcilla, arena, grava, caliza, hierro, cobre, estaño, plomo, zinc, plata, oro, carbón, azufre, sal, obsidiana, gemas y minerales fantásticos poco comunes.
+
+## Recursos agrícolas
+
+Trigo, cebada, avena, centeno, arroz, maíz, patatas, verduras, frutas, uvas, aceitunas, algodón, lino, cáñamo, azúcar, especias y cultivos medicinales.
+
+## Recursos animales
+
+Carne, leche, huevos, lana, cuero, pieles, huesos, grasa, miel, cera, caballos, ganado, ovejas, cabras y animales de carga.
+
+## Recursos marítimos
+
+Pescado, marisco, algas, perlas, coral, sal y recursos exclusivos de determinadas costas.
+
+## Recursos estratégicos fantásticos
+
+Cristales arcanos, hierro oscuro, piedra rúnica, esencia elemental, minerales abisales y recursos únicos de reinos boss.
+
+Los recursos fantásticos deben ser escasos y ofrecer alternativas especializadas, no ventajas absolutamente superiores sin contrapartidas.
+
+Cada recurso debe tener:
+
+- Identificador.
+- Nombre.
+- Categoría.
+- Peso.
+- Volumen.
+- Calidad.
+- Rareza.
+- Biomas compatibles.
+- Usos.
+- Precio de referencia.
+- Requisitos de extracción.
+- Coste de transporte.
+- Durabilidad.
+- Capacidad de almacenamiento.
+- Posibilidad de regeneración.
+
+Todos los recursos importantes deben participar en cadenas productivas, construcción, consumo, comercio o tecnología.
+
+---
+
+# 18. MINERÍA Y GEOLOGÍA
+
+Implementar un sistema minero profundo.
+
+Los minerales deben existir en yacimientos geológicos, no simplemente aparecer en cantidades infinitas.
+
+Cada yacimiento debe tener:
+
+- Tipo de mineral.
+- Reservas estimadas.
+- Reservas reales ocultas.
+- Pureza.
+- Profundidad.
+- Dificultad de extracción.
+- Coste energético.
+- Acceso a agua.
+- Estabilidad geológica.
+- Capacidad de extracción diaria.
+- Nivel de conocimiento.
+
+El jugador debe poder enviar exploradores, geólogos y equipos de prospección.
+
+La exploración debe revelar información progresivamente.
+
+Tipos de explotación:
+
+- Recolección superficial.
+- Cantera.
+- Mina a cielo abierto.
+- Mina subterránea.
+- Mina profunda.
+- Complejo minero industrial.
+
+Las minas pueden mejorarse mediante maquinaria, ventilación, iluminación, sistemas de drenaje, refuerzos, raíles y elevadores.
+
+A mayor profundidad, mayores costes y riesgos.
+
+Los yacimientos pueden agotarse económicamente antes de quedarse completamente sin mineral.
+
+Un aumento del precio del hierro puede hacer rentable una mina que anteriormente no lo era.
+
+Permitir concesiones mineras.
+
+Un reino puede poseer el terreno y permitir a otro jugador explotar el yacimiento a cambio de:
+
+- Alquiler fijo.
+- Porcentaje de producción.
+- Regalías.
+- Impuestos sobre beneficios.
+- Inversión en infraestructura.
+- Entrega de productos elaborados.
+
+Las minas deben generar residuos y posibles problemas ambientales que puedan mitigarse mediante inversión.
+
+---
+
+# 19. AGRICULTURA Y GANADERÍA
+
+La agricultura debe depender de las condiciones del terreno.
+
+Cada parcela agrícola debe tener:
+
+- Fertilidad.
+- Humedad.
+- Temperatura.
+- Disponibilidad de agua.
+- Tipo de suelo.
+- Cultivo.
+- Estado de crecimiento.
+- Productividad.
+- Riesgo de plagas.
+
+Implementar estaciones.
+
+Primavera: siembra y crecimiento inicial.
+
+Verano: desarrollo de cultivos y riesgo de sequía.
+
+Otoño: cosecha y almacenamiento.
+
+Invierno: reducción de producción y consumo de reservas.
+
+Adaptar las estaciones a cada clima.
+
+Permitir:
+
+- Rotación de cultivos.
+- Fertilización.
+- Riego.
+- Drenaje.
+- Invernaderos avanzados.
+- Granjas especializadas.
+- Silos.
+- Molinos.
+- Establos.
+- Mataderos.
+- Lecherías.
+- Viñedos.
+- Huertos.
+- Plantaciones.
+
+El ganado necesita alimento, espacio y cuidados.
+
+La sobreexplotación agrícola debe reducir la fertilidad.
+
+Una agricultura avanzada puede mantener producciones elevadas con menos trabajadores, pero requiere herramientas, infraestructura y conocimientos.
+
+Los alimentos perecederos deben deteriorarse progresivamente.
+
+Las técnicas de salazón, ahumado, secado y refrigeración fantástica o avanzada deben prolongar su conservación.
+
+---
+
+# 20. EXPLOTACIÓN FORESTAL Y MEDIOAMBIENTE
+
+Los árboles deben crecer y regenerarse con el tiempo.
+
+La tala intensiva puede destruir bosques.
+
+Permitir:
+
+- Explotación forestal.
+- Reforestación.
+- Viveros.
+- Reservas naturales.
+- Permisos de tala.
+- Bosques comerciales.
+- Producción de carbón vegetal.
+
+La desaparición de bosques debe afectar a fauna, erosión, disponibilidad de madera y productividad de regiones cercanas.
+
+Las industrias pueden producir contaminación del aire, suelo y agua.
+
+La contaminación debe afectar a salud, agricultura y atractivo residencial.
+
+Los jugadores pueden aprobar regulaciones ambientales, construir infraestructuras de tratamiento o aceptar los costes sociales de una industrialización intensiva.
+
+Los efectos ambientales deben ser regionales y recuperables mediante medidas adecuadas, evitando daños permanentes excesivos que arruinen servidores completos.
+
+---
+
+# 21. CONSTRUCCIÓN LIBRE
+
+El sistema de construcción debe permitir diseñar ciudades sin depender de plantillas rígidas.
+
+Cada edificio debe ocupar uno o varios tiles.
+
+Incluir:
+
+- Rotación de edificios.
+- Vista previa.
+- Comprobación de terreno.
+- Costes de materiales.
+- Tiempo de construcción.
+- Trabajadores de construcción.
+- Caminos de acceso.
+- Prioridades.
+- Planos.
+- Construcción por etapas.
+- Cancelación con devolución parcial.
+- Reparación.
+- Demolición.
+- Ampliaciones.
+- Mejoras.
+- Personalización estética.
+
+Los edificios no deben construirse instantáneamente salvo en modos de prueba.
+
+El jugador puede planificar una ciudad completa y los constructores deben realizar progresivamente los proyectos según recursos disponibles y prioridades.
+
+Los materiales deben existir físicamente en almacenes o ser suministrados mediante transporte.
+
+Las construcciones pueden requerir cimientos, acceso a agua, determinadas tecnologías o proximidad a otras estructuras.
+
+---
+
+# 22. CATÁLOGO DE EDIFICIOS
+
+Crear un sistema modular y ampliable de edificios.
+
+## Gobierno y administración
+
+Centro de asentamiento, ayuntamiento, palacio, tribunal, oficina tributaria, administración provincial, archivo estatal, embajada, oficina de aduanas, parlamento, sede de gobernación y centro de estadísticas.
+
+## Vivienda
+
+Refugios, cabañas, casas de madera, casas de piedra, viviendas urbanas, residencias de comerciantes, mansiones, barrios nobles y residencias colectivas.
+
+## Agricultura
+
+Campos de cultivo, granjas, establos, corrales, molinos, graneros, silos, sistemas de riego, pozos, viñedos y almacenes agrícolas.
+
+## Minería
+
+Canteras, minas, pozos mineros, plantas de clasificación, talleres mineros, fundiciones, almacenes de mineral y centros de prospección.
+
+## Industria
+
+Aserraderos, carpinterías, herrerías, armerías, talleres textiles, curtidurías, hornos, vidrierías, cerámicas, destilerías, imprentas, astilleros y manufacturas avanzadas.
+
+## Comercio
+
+Puestos comerciales, mercados, lonjas, bolsas de mercancías, bancos, casas de cambio, almacenes comerciales, caravasares, puertos mercantes y oficinas de contratos.
+
+## Infraestructura
+
+Caminos, carreteras, puentes, túneles, canales, muelles, acueductos, sistemas de alcantarillado y estaciones logísticas.
+
+## Militar
+
+Cuarteles, fortalezas, murallas, torres, puestos fronterizos, campos de entrenamiento, arsenales, depósitos de suministros, astilleros militares y hospitales de campaña.
+
+## Servicios públicos
+
+Hospitales, escuelas, universidades, bibliotecas, tabernas, baños públicos, fuentes, parques, teatros y estaciones de bomberos.
+
+## Religión y cultura
+
+Templos, monasterios, santuarios, monumentos, academias culturales y centros de peregrinación.
+
+## Investigación
+
+Laboratorios alquímicos, observatorios, talleres de ingeniería, academias militares y centros de investigación agrícola.
+
+## Maravillas
+
+Grandes palacios, fortalezas monumentales, bibliotecas imperiales, grandes canales, puertos internacionales, ciudades universitarias y monumentos únicos.
+
+Cada edificio debe tener una razón funcional para existir.
+
+---
+
+# 23. CADENAS DE PRODUCCIÓN
+
+Implementar una economía basada en entradas y salidas de materiales.
+
+Ejemplos:
+
+Madera → Aserradero → Tablones → Carpintería → Muebles.
+
+Trigo → Molino → Harina → Panadería → Pan.
+
+Hierro + Carbón → Fundición → Acero → Herrería → Herramientas.
+
+Acero + Cuero + Madera → Armería → Equipamiento militar.
+
+Lana → Taller textil → Tela → Sastrería → Ropa.
+
+Arena + Combustible → Horno de vidrio → Vidrio.
+
+Arcilla + Combustible → Horno → Ladrillos.
+
+Uvas → Bodega → Vino.
+
+Hierbas + Agua + Vidrio → Taller medicinal → Medicamentos.
+
+Cobre + Estaño → Fundición → Bronce.
+
+Madera + Tela + Cuerda + Herramientas → Astillero → Barcos.
+
+Las cadenas deben tener productos intermedios y finales.
+
+Cada receta debe definir:
+
+- Recursos consumidos.
+- Recursos producidos.
+- Tiempo de fabricación.
+- Trabajadores.
+- Herramientas.
+- Combustible.
+- Nivel tecnológico.
+- Edificio necesario.
+- Calidad.
+- Residuos generados.
+
+La producción nunca debe crear materiales de entrada gratuitamente.
+
+Cada edificio debe poder detenerse por falta de trabajadores, combustible, insumos o espacio de almacenamiento.
+
+Las cadenas deben incentivar la especialización de reinos.
+
+---
+
+# 24. PRODUCTIVIDAD INDUSTRIAL
+
+Cada edificio productivo debe tener:
+
+- Nivel.
+- Capacidad máxima.
+- Trabajadores disponibles.
+- Salarios.
+- Costes de mantenimiento.
+- Eficiencia.
+- Tecnología.
+- Acceso a insumos.
+- Acceso al mercado.
+- Inventario.
+- Producción.
+- Ingresos.
+- Beneficios.
+- Estado de funcionamiento.
+
+Fórmula conceptual:
+
+Producción efectiva = producción base × disponibilidad laboral × eficiencia tecnológica × disponibilidad de insumos × estado del edificio × eficiencia logística.
+
+Beneficio = ingresos por ventas − salarios − materias primas − mantenimiento − transporte − impuestos − costes financieros.
+
+Un edificio debe poder operar con pérdidas temporalmente si está subvencionado o tiene reservas.
+
+Las industrias no rentables deben reducir actividad, buscar nuevos mercados, cambiar recetas o cerrar.
+
+Permitir diferentes métodos de producción para un mismo edificio.
+
+Ejemplo de mina:
+
+- Herramientas manuales.
+- Extracción asistida.
+- Extracción mecanizada.
+- Extracción industrial avanzada.
+
+Los métodos avanzados deben consumir menos trabajo por unidad producida, pero requerir inversión y bienes adicionales.
+
+---
+
+# 25. PROPIEDAD ECONÓMICA
+
+Diferenciar entre economía estatal y economía privada.
+
+Los edificios pueden pertenecer a:
+
+- Gobierno.
+- Jugador.
+- Ciudadanos.
+- Empresas.
+- Cooperativas.
+- Estamentos.
+- Jugadores extranjeros.
+- Alianzas.
+
+El tesoro del reino no debe ser equivalente a toda la riqueza de sus habitantes.
+
+Crear cuentas independientes para:
+
+- Hacienda pública.
+- Patrimonio personal.
+- Empresas.
+- Bancos.
+- Gobiernos provinciales.
+- Tesorerías de alianzas.
+- Hogares.
+- Organizaciones comerciales.
+
+Permitir empresas gestionadas por jugadores.
+
+Una empresa puede poseer minas, almacenes, rutas comerciales, talleres, granjas o participaciones en negocios.
+
+Los jugadores pueden asociarse para financiar grandes proyectos.
+
+La economía privada puede expandirse de forma autónoma según las políticas del reino y la rentabilidad esperada.
+
+Permitir restringir la construcción privada por razones de planificación urbana.
+
+---
+
+# 26. ECONOMÍA MONETARIA
+
+Utilizar inicialmente una moneda de referencia común para facilitar el comercio multijugador.
+
+La moneda debe tener un origen y mecanismos de retirada de circulación.
+
+Fuentes posibles:
+
+- Acuñación respaldada por recursos.
+- Recompensas limitadas de acontecimientos.
+- Comercio con determinadas entidades NPC.
+- Descubrimientos.
+- Distribución monetaria inicial.
+
+Sumideros posibles:
+
+- Mantenimiento de determinados sistemas.
+- Servicios NPC.
+- Tasas de acuñación.
+- Reparaciones especiales.
+- Costes administrativos externos.
+- Servicios de recuperación.
+- Destrucción monetaria explícitamente definida.
+
+Los impuestos entre agentes no deben considerarse destrucción de dinero: representan una transferencia.
+
+Los precios deben responder al comercio y a la disponibilidad de bienes.
+
+En etapas avanzadas, permitir monedas nacionales, tipos de cambio, reservas monetarias y políticas de emisión.
+
+Las monedas nacionales deben ser opcionales hasta que el sistema monetario básico funcione correctamente.
+
+Evitar inflación descontrolada mediante monitorización del dinero existente, velocidad de circulación, producción y transacciones.
+
+No utilizar generación infinita de dinero mediante misiones repetibles sin controles económicos.
+
+---
+
+# 27. MERCADOS REGIONALES
+
+Este sistema debe inspirarse especialmente en Europa Universalis V.
+
+No crear un único mercado mundial que permita comprar cualquier recurso instantáneamente desde cualquier lugar.
+
+Crear mercados locales, regionales, nacionales e internacionales.
+
+Cada mercado debe tener:
+
+- Centro comercial.
+- Territorio de influencia.
+- Infraestructura.
+- Almacenes.
+- Comerciantes.
+- Capacidad comercial.
+- Volumen de operaciones.
+- Precios.
+- Oferta.
+- Demanda.
+- Órdenes pendientes.
+- Fiscalidad.
+- Aranceles.
+- Seguridad.
+- Conexiones comerciales.
+- Acceso marítimo y terrestre.
+
+Los mercados deben expandir su influencia dependiendo de sus precios, infraestructura, conectividad y acuerdos comerciales.
+
+Las provincias pueden pertenecer económicamente a mercados situados en otros reinos.
+
+Un reino puede tener varias regiones comerciales.
+
+Permitir fundar centros de mercado independientes si existe suficiente población, infraestructura y actividad económica.
+
+La aparición de un nuevo mercado puede alterar el equilibrio comercial regional.
+
+No asignar automáticamente la propiedad de un mercado a todos los territorios que participan en él.
+
+Separar la autoridad del mercado, los propietarios de las mercancías y los soberanos territoriales.
+
+---
+
+# 28. ACCESO AL MERCADO
+
+Cada provincia debe tener un porcentaje de acceso comercial.
+
+El acceso depende de:
+
+- Distancia al centro de mercado.
+- Calidad de infraestructura.
+- Capacidad de transporte.
+- Costes logísticos.
+- Seguridad.
+- Relieve.
+- Fronteras.
+- Derechos de tránsito.
+- Aranceles.
+- Bloqueos.
+- Congestión.
+
+Una región con acceso limitado puede tener:
+
+- Insumos más caros.
+- Menor disponibilidad de productos.
+- Dificultad para exportar.
+- Menor rentabilidad industrial.
+- Menor competitividad.
+- Problemas de abastecimiento.
+
+Un gran centro comercial puede influir en varios reinos sin conquistarlos.
+
+Los jugadores pueden mejorar el acceso construyendo carreteras, puentes, puertos y almacenes.
+
+Debe existir un mapa de acceso comercial que muestre cuellos de botella y sus causas.
+
+La integración comercial no debe equivaler automáticamente a integración política.
+
+---
+
+# 29. FORMACIÓN DE PRECIOS
+
+Implementar precios dinámicos basados en oferta y demanda.
+
+Cada mercancía debe tener un precio de referencia inicial, pero este no debe ser necesariamente su precio de venta final.
+
+El precio debe depender de:
+
+- Existencias.
+- Producción.
+- Consumo.
+- Órdenes de compra.
+- Órdenes de venta.
+- Expectativas.
+- Escasez.
+- Importaciones.
+- Exportaciones.
+- Costes de transporte.
+- Calidad.
+- Riesgo.
+- Aranceles.
+
+Permitir diferencias de precios entre regiones.
+
+Ejemplo:
+
+Un mercado agrícola puede vender trigo a 5 monedas por unidad, mientras que un mercado situado en una región montañosa puede venderlo a 14.
+
+Esto crea oportunidades de arbitraje.
+
+El beneficio de un comerciante dependerá de la diferencia de precio menos transporte, almacenamiento, tasas, aranceles y riesgo.
+
+Mostrar:
+
+- Último precio negociado.
+- Precio medio.
+- Precio de compra más alto.
+- Precio de venta más bajo.
+- Volumen.
+- Historial.
+- Variación diaria.
+- Existencias disponibles.
+- Demanda insatisfecha.
+
+Utilizar mecanismos de suavizado para indicadores informativos, pero no falsificar las transacciones reales.
+
+---
+
+# 30. ÓRDENES DE COMPRA Y VENTA
+
+Implementar un sistema de mercado con libro de órdenes.
+
+Tipos:
+
+- Compra inmediata.
+- Venta inmediata.
+- Orden limitada de compra.
+- Orden limitada de venta.
+- Orden recurrente.
+- Compra por volumen.
+- Contrato de suministro.
+- Subasta.
+
+Las órdenes deben tener cantidad, precio, ubicación, propietario y duración.
+
+Priorizar las ofertas compatibles según precio y antigüedad.
+
+Permitir ejecuciones parciales.
+
+Cuando un jugador crea una orden de venta, los bienes correspondientes deben quedar reservados.
+
+Cuando crea una orden de compra, debe reservarse el dinero necesario.
+
+Evitar vender o gastar el mismo activo en múltiples operaciones.
+
+Las transacciones deben ser atómicas.
+
+Si una compra requiere transporte, distinguir entre:
+
+- Propiedad de la mercancía.
+- Estado del pago.
+- Mercancía pendiente de recogida.
+- Mercancía en tránsito.
+- Mercancía entregada.
+
+Permitir intermediación y contratos con entrega garantizada mediante depósitos en garantía.
+
+---
+
+# 31. ARANCELES Y POLÍTICA COMERCIAL
+
+Cada gobierno debe poder establecer aranceles sobre importaciones y exportaciones.
+
+Permitir configurar aranceles por:
+
+- Producto.
+- Categoría.
+- Reino de origen.
+- Reino de destino.
+- Alianza.
+- Ruta comercial.
+- Mercado.
+- Acuerdo diplomático.
+
+Tipos de política:
+
+- Libre comercio.
+- Proteccionismo.
+- Arancel general.
+- Arancel selectivo.
+- Cuota de importación.
+- Cuota de exportación.
+- Prohibición comercial.
+- Embargo.
+- Subvención a importaciones.
+- Subvención a exportaciones.
+
+Fórmula básica:
+
+Arancel = valor aduanero de la mercancía × porcentaje aplicable.
+
+El valor aduanero debe calcularse mediante reglas públicas para evitar declarar precios artificialmente bajos.
+
+Los aranceles pueden proteger industrias locales y financiar al gobierno, pero encarecen importaciones y reducen competitividad comercial.
+
+Los aranceles sobre productos básicos pueden aumentar el coste de vida.
+
+Las represalias comerciales pueden desencadenar guerras económicas.
+
+Permitir tratados de libre comercio, uniones aduaneras y zonas económicas especiales.
+
+Un reino puede convertirse en un centro comercial internacional mediante aranceles bajos, infraestructura avanzada y seguridad.
+
+Mostrar simulaciones fiscales antes de aplicar políticas, dejando claro que son estimaciones.
+
+---
+
+# 32. IMPUESTOS Y HACIENDA PÚBLICA
+
+Implementar un sistema fiscal configurable.
+
+Tipos de impuestos:
+
+- Impuesto sobre ingresos.
+- Impuesto sobre beneficios empresariales.
+- Impuesto sobre ventas.
+- Impuesto sobre propiedades.
+- Impuesto sobre tierras.
+- Impuesto sobre recursos naturales.
+- Impuesto minero.
+- Impuesto agrícola.
+- Impuesto de lujo.
+- Tasas de mercado.
+- Aranceles.
+- Peajes.
+- Licencias.
+- Regalías.
+- Tributos de vasallos.
+
+Permitir aplicar diferentes tipos fiscales según sectores económicos, provincias y estamentos.
+
+La recaudación depende del control territorial, la administración, la riqueza imponible, las exenciones y el cumplimiento fiscal.
+
+Fórmula conceptual:
+
+Recaudación efectiva = base imponible × tipo fiscal × eficiencia recaudatoria × control efectivo × cumplimiento fiscal.
+
+Las políticas tributarias deben afectar a consumo, inversión, migración, estabilidad y competitividad.
+
+No utilizar un sistema donde aumentar impuestos siempre produzca más riqueza neta a largo plazo.
+
+El gobierno debe disponer de un presupuesto desglosado en ingresos y gastos.
+
+Gastos:
+
+- Administración.
+- Ejército.
+- Armada.
+- Infraestructura.
+- Sanidad.
+- Educación.
+- Intereses de deuda.
+- Subsidios.
+- Seguridad.
+- Diplomacia.
+- Investigación.
+- Construcción pública.
+- Ayuda social.
+
+Permitir crear reservas de emergencia y objetivos presupuestarios.
+
+---
+
+# 33. LOGÍSTICA Y TRANSPORTE FÍSICO
+
+Los recursos no deben teletransportarse.
+
+Implementar redes logísticas de transporte terrestre, fluvial y marítimo.
+
+Medios:
+
+- Transporte manual.
+- Animales de carga.
+- Carretas.
+- Convoyes.
+- Caravanas.
+- Barcazas.
+- Barcos mercantes.
+- Grandes flotas comerciales.
+
+Cada vehículo debe tener capacidad, velocidad, coste, tripulación, mantenimiento y requisitos de infraestructura.
+
+Las rutas deben calcularse considerando:
+
+- Distancia.
+- Calidad de caminos.
+- Terreno.
+- Fronteras.
+- Permisos.
+- Seguridad.
+- Peajes.
+- Aranceles.
+- Condiciones climáticas.
+- Capacidad de puertos.
+- Congestión.
+
+Permitir transportar mercancías manualmente o contratar servicios logísticos.
+
+Las rutas recurrentes deben poder automatizarse.
+
+El jugador puede establecer:
+
+- Cantidad mínima de envío.
+- Frecuencia.
+- Mercancías.
+- Prioridad.
+- Ruta preferida.
+- Ruta alternativa.
+- Escolta.
+- Coste máximo.
+- Destino.
+
+El transporte debe ser visible en el mapa, utilizando representación agregada cuando existan demasiadas unidades.
+
+Destruir una infraestructura debe tener consecuencias logísticas reales.
+
+---
+
+# 34. ALMACENAMIENTO E INVENTARIOS
+
+Los bienes deben almacenarse en ubicaciones concretas.
+
+Tipos de almacenes:
+
+- Personales.
+- Agrícolas.
+- Industriales.
+- Comerciales.
+- Militares.
+- Portuarios.
+- Gubernamentales.
+- Subterráneos.
+- Refrigerados o preservados.
+
+Cada almacén debe tener:
+
+- Capacidad por peso y volumen.
+- Tipos de mercancía admitidos.
+- Seguridad.
+- Coste de mantenimiento.
+- Trabajadores.
+- Velocidad de carga.
+- Velocidad de descarga.
+- Condiciones de conservación.
+
+Permitir políticas de inventario.
+
+Ejemplos:
+
+- Mantener 30 días de alimento.
+- Reservar acero para el ejército.
+- Vender excedentes de madera.
+- Comprar carbón cuando las reservas sean insuficientes.
+- Priorizar medicamentos para hospitales.
+
+Distinguir bienes disponibles, reservados, en producción, en tránsito, comprometidos por contrato y bloqueados.
+
+Las mercancías perdidas o destruidas deben descontarse correctamente de los inventarios.
+
+---
+
+# 35. BANCA, CRÉDITO Y DEUDA
+
+Introducir un sistema financiero avanzado cuando la economía básica esté consolidada.
+
+Permitir:
+
+- Depósitos.
+- Préstamos.
+- Intereses.
+- Garantías.
+- Créditos empresariales.
+- Financiación de proyectos.
+- Bonos soberanos.
+- Bonos empresariales.
+- Participaciones.
+- Dividendos.
+- Seguros.
+- Reestructuración de deuda.
+
+Un banco debe gestionar activos, pasivos, reservas y liquidez.
+
+Los préstamos no deben permitir duplicar dinero de manera arbitraria.
+
+El sistema debe definir claramente si los créditos utilizan fondos existentes o un mecanismo regulado de creación monetaria.
+
+Los gobiernos pueden emitir deuda para financiar infraestructura, guerras o industrialización.
+
+La solvencia de un reino debe depender de su recaudación, deuda, estabilidad, activos y reputación.
+
+Los impagos deben generar consecuencias financieras y diplomáticas.
+
+No permitir que una deuda produzca la pérdida automática e irreversible de toda la partida de un jugador.
+
+Implementar procedimientos de insolvencia, negociación y recuperación.
+
+---
+
+# 36. CONTRATOS ECONÓMICOS
+
+Crear un sistema de contratos vinculantes dentro del juego.
+
+Tipos:
+
+- Suministro periódico.
+- Compraventa futura.
+- Arrendamiento.
+- Concesión minera.
+- Construcción.
+- Transporte.
+- Protección militar.
+- Préstamo.
+- Inversión conjunta.
+- Explotación comercial.
+- Acuerdos de exclusividad.
+- Seguros.
+
+Cada contrato debe tener:
+
+- Partes.
+- Obligaciones.
+- Cantidades.
+- Precio.
+- Duración.
+- Condiciones.
+- Ubicaciones de entrega.
+- Garantías.
+- Penalizaciones.
+- Reglas de cancelación.
+- Estado de cumplimiento.
+
+Permitir contratos automáticos que se ejecuten periódicamente si existen recursos suficientes.
+
+Los incumplimientos deben quedar registrados y afectar a la reputación comercial.
+
+Permitir resolución mediante negociación, compensación o arbitraje.
+
+---
+
+# 37. GOBIERNO Y ADMINISTRACIÓN
+
+Cada reino debe tener un sistema de gobierno.
+
+Formas posibles:
+
+- Jefatura tribal.
+- Señorío feudal.
+- Monarquía.
+- Monarquía constitucional.
+- República comercial.
+- República aristocrática.
+- Confederación.
+- Federación.
+- Imperio.
+- Teocracia.
+- Gobierno tecnocrático.
+- Gobierno militar.
+- Consejo de clanes.
+- Ciudad-Estado.
+
+Cada forma de gobierno debe tener ventajas, costes y restricciones.
+
+No debe existir una forma universalmente superior.
+
+El gobierno debe tener indicadores:
+
+- Legitimidad.
+- Autoridad.
+- Estabilidad.
+- Centralización.
+- Corrupción.
+- Capacidad administrativa.
+- Eficiencia fiscal.
+- Apoyo social.
+- Reputación diplomática.
+
+Los gobiernos pueden reformarse mediante leyes, instituciones y decisiones políticas.
+
+Las reformas deben requerir condiciones previas y pueden generar oposición.
+
+---
+
+# 38. CAPACIDAD ADMINISTRATIVA
+
+Cada reino debe tener una capacidad administrativa limitada.
+
+Administrar territorios consume funcionarios, edificios, presupuesto y capacidad de comunicación.
+
+El coste administrativo debe depender de:
+
+- Superficie.
+- Población.
+- Número de provincias.
+- Distancia.
+- Nivel de desarrollo.
+- Diversidad social.
+- Autonomía.
+- Infraestructura.
+- Complejidad legislativa.
+
+Superar la capacidad administrativa puede provocar:
+
+- Corrupción.
+- Menor control.
+- Recaudación ineficiente.
+- Retrasos.
+- Descontento.
+- Mayor autonomía.
+- Problemas de integración.
+
+Permitir mejorar esta capacidad mediante universidades, oficinas, gobernadores, carreteras, instituciones y reformas.
+
+Los grandes reinos pueden delegar la administración mediante vasallos, gobernadores o federaciones.
+
+Esto debe evitar que conquistar indiscriminadamente sea siempre la estrategia óptima.
+
+---
+
+# 39. CONSEJO DE GOBIERNO Y PERSONAJES
+
+Crear personajes NPC que puedan ocupar cargos.
+
+Cargos:
+
+- Ministro de economía.
+- Tesorero.
+- Canciller.
+- General.
+- Almirante.
+- Ministro de industria.
+- Gobernador.
+- Diplomático.
+- Investigador.
+- Administrador comercial.
+- Juez.
+- Director de infraestructura.
+- Responsable de inteligencia.
+
+Cada personaje puede tener habilidades, experiencia, lealtad, salario, reputación, ambición y rasgos.
+
+Los personajes pueden realizar tareas como:
+
+- Mejorar el control provincial.
+- Negociar tratados.
+- Investigar tecnologías.
+- Organizar infraestructura.
+- Reducir corrupción.
+- Integrar territorios.
+- Administrar ejércitos.
+- Mejorar producción.
+- Gestionar crisis.
+
+Evitar que el sistema de personajes se convierta en una carga de micromanagement obligatoria.
+
+---
+
+# 40. LEYES Y POLÍTICAS NACIONALES
+
+Permitir aprobar leyes en diferentes categorías.
+
+Economía:
+
+- Libertad empresarial.
+- Regulación de monopolios.
+- Nacionalización.
+- Privatización.
+- Subsidios.
+- Protección industrial.
+- Política monetaria.
+
+Sociedad:
+
+- Educación.
+- Asistencia social.
+- Derechos ciudadanos.
+- Migración.
+- Condiciones laborales.
+- Acceso a profesiones.
+
+Territorio:
+
+- Colonización.
+- Concesiones.
+- Autonomía.
+- Propiedad extranjera.
+- Explotación de recursos.
+
+Comercio:
+
+- Aranceles.
+- Embargos.
+- Cuotas.
+- Libre tránsito.
+- Derechos portuarios.
+
+Militar:
+
+- Reclutamiento.
+- Servicio profesional.
+- Movilización.
+- Reservas.
+- Mercenarios.
+
+Cada ley debe indicar beneficios, costes, grupos favorables, grupos contrarios y efectos previstos.
+
+Las leyes pueden requerir apoyo político, legitimidad o determinadas instituciones.
+
+---
+
+# 41. CULTURAS, RELIGIONES Y COHESIÓN
+
+Cada civilización debe poder desarrollar una identidad propia.
+
+Las culturas y religiones deben ser ficticias y diseñadas de forma equilibrada.
+
+No asociar culturas reales con atributos de superioridad o inferioridad inherente.
+
+Las poblaciones pueden compartir territorio pese a tener identidades diferentes.
+
+Crear sistemas de:
+
+- Culturas aceptadas.
+- Autonomía cultural.
+- Festividades.
+- Intercambio cultural.
+- Tradiciones.
+- Patrimonio.
+- Instituciones educativas.
+- Integración.
+- Influencia exterior.
+
+La diversidad puede aportar conexiones comerciales, conocimientos y riqueza cultural, mientras que políticas discriminatorias o conflictos pueden aumentar la inestabilidad.
+
+Las culturas deben poder difundirse mediante migración, comercio, educación y relaciones diplomáticas.
+
+---
+
+# 42. INSTITUCIONES Y DESARROLLO CIVILIZATORIO
+
+Implementar instituciones inspiradas en el desarrollo histórico de Europa Universalis V.
+
+Las instituciones no deben ser simples tecnologías adquiridas mediante un botón.
+
+Deben surgir en regiones que cumplan determinadas condiciones económicas, demográficas, culturales y tecnológicas.
+
+Ejemplos de instituciones:
+
+- Agricultura organizada.
+- Escritura.
+- Administración pública.
+- Urbanización.
+- Gremios artesanales.
+- Contabilidad comercial.
+- Crédito bancario.
+- Imprenta.
+- Educación superior.
+- Navegación avanzada.
+- Método científico.
+- Manufactura organizada.
+- Ingeniería industrial.
+- Administración moderna.
+- Comercio internacional avanzado.
+
+Las instituciones pueden propagarse mediante:
+
+- Comercio.
+- Universidades.
+- Migración.
+- Embajadas.
+- Intercambio científico.
+- Infraestructura.
+- Contacto entre civilizaciones.
+- Contratos tecnológicos.
+- Exploración.
+
+Un reino comercial puede obtener conocimientos antes que un reino militarmente más poderoso pero aislado.
+
+Adoptar una institución debe requerir inversión, infraestructura y cierto grado de difusión interna.
+
+Permitir vender licencias, financiar academias extranjeras y colaborar en proyectos de investigación.
+
+---
+
+# 43. INVESTIGACIÓN TECNOLÓGICA
+
+Crear un árbol tecnológico amplio y no completamente lineal.
+
+Ramas principales:
+
+- Supervivencia.
+- Agricultura.
+- Ganadería.
+- Silvicultura.
+- Minería.
+- Metalurgia.
+- Industria.
+- Construcción.
+- Transporte.
+- Navegación.
+- Comercio.
+- Banca.
+- Medicina.
+- Administración.
+- Educación.
+- Diplomacia.
+- Ingeniería militar.
+- Estrategia.
+- Energía.
+- Alquimia y magia limitada.
+
+Las tecnologías deben desbloquear recetas, edificios, métodos productivos, leyes, instituciones, unidades y mejoras.
+
+La investigación requiere personas educadas, infraestructura, tiempo y materiales.
+
+Evitar que toda la investigación dependa de una moneda abstracta acumulada pasivamente.
+
+Permitir tecnologías exclusivas regionales, descubrimientos de ruinas y conocimientos obtenidos de reinos boss.
+
+Las tecnologías avanzadas deben tener requisitos de aplicación. Descubrir un nuevo método industrial no debe mejorar automáticamente todas las fábricas sin inversión.
+
+---
+
+# 44. DIPLOMACIA INTERNACIONAL
+
+Implementar relaciones diplomáticas profundas entre jugadores y reinos NPC.
+
+Cada relación debe registrar:
+
+- Confianza.
+- Opinión.
+- Reputación.
+- Dependencia económica.
+- Amenaza percibida.
+- Historial.
+- Intereses comunes.
+- Conflictos territoriales.
+- Tratados activos.
+
+Acciones disponibles:
+
+- Establecer embajadas.
+- Mejorar relaciones.
+- Declarar rivalidad.
+- Enviar propuestas.
+- Firmar alianzas.
+- Garantizar independencia.
+- Establecer pactos de no agresión.
+- Intercambiar territorios.
+- Reconocer fronteras.
+- Conceder acceso militar.
+- Conceder acceso comercial.
+- Establecer tratados fiscales.
+- Imponer sanciones.
+- Financiar aliados.
+- Mediar en conflictos.
+- Crear federaciones.
+- Solicitar vasallaje.
+- Negociar rendiciones.
+
+Los acuerdos deben tener consecuencias y estados verificables.
+
+Un jugador debe poder incumplir determinados compromisos, pero con penalizaciones previstas y sin utilizar el sistema para explotar errores de propiedad o inventario.
+
+Implementar un registro diplomático accesible.
+
+---
+
+# 45. ALIANZAS, FEDERACIONES Y ORGANIZACIONES
+
+Permitir crear alianzas personalizadas.
+
+Cada alianza puede tener:
+
+- Nombre.
+- Bandera.
+- Estatutos.
+- Miembros.
+- Rangos.
+- Tesorería.
+- Votaciones.
+- Objetivos.
+- Territorios compartidos.
+- Fondos militares.
+- Fondos económicos.
+- Acuerdos internos.
+
+Tipos de organización:
+
+- Alianza militar.
+- Liga comercial.
+- Unión aduanera.
+- Federación política.
+- Confederación regional.
+- Organización defensiva.
+- Banco internacional.
+- Asociación minera.
+- Gremio mercantil.
+- Consejo continental.
+
+Los miembros deben poder establecer reglas sobre financiación, defensa mutua, admisión, expulsión y reparto de beneficios.
+
+No permitir que los líderes de organizaciones puedan apropiarse arbitrariamente de todos los bienes comunes sin respetar permisos y reglas establecidas.
+
+Las grandes alianzas deben tener costes de coordinación y administración para evitar que un único bloque domine inevitablemente todo el servidor.
+
+---
+
+# 46. VASALLOS Y ESTADOS DEPENDIENTES
+
+Un reino puede convertirse en dependiente de otro mediante guerra o negociación.
+
+Tipos:
+
+- Vasallo.
+- Protectorado.
+- Estado tributario.
+- Estado asociado.
+- Provincia autónoma.
+- Enclave comercial.
+- Estado cliente.
+- Reino federado.
+
+El grado de dependencia determina:
+
+- Libertad diplomática.
+- Tributos.
+- Obligaciones militares.
+- Autonomía legislativa.
+- Derechos comerciales.
+- Posibilidad de independencia.
+
+Permitir que un jugador vasallo conserve su reino, economía y capacidad de gestión.
+
+Esto debe servir como alternativa a eliminar completamente a un jugador derrotado.
+
+Los vasallos pueden solicitar reformas, renegociar sus obligaciones, buscar apoyo extranjero o declarar su independencia conforme a las reglas del servidor.
+
+---
+
+# 47. REPUTACIÓN Y EQUILIBRIO DE PODER
+
+Crear un indicador de amenaza internacional.
+
+Un reino que conquista territorios rápidamente puede generar temor en sus vecinos.
+
+La amenaza debe depender de:
+
+- Expansión reciente.
+- Poder militar.
+- Incumplimiento de tratados.
+- Concentración territorial.
+- Capacidad económica.
+- Control de recursos estratégicos.
+- Acciones diplomáticas.
+- Historial de agresión.
+
+Los reinos NPC pueden formar coaliciones defensivas.
+
+Los jugadores deben disponer de herramientas para organizar coaliciones y resistir a potencias superiores.
+
+No imponer alianzas a jugadores humanos sin su consentimiento.
+
+El sistema debe fomentar un equilibrio emergente en lugar de castigar automáticamente cualquier éxito.
+
+---
+
+# 48. DECLARACIONES DE GUERRA Y OBJETIVOS
+
+Las guerras formales deben tener objetivos definidos.
+
+Motivos:
+
+- Disputa fronteriza.
+- Reclamación territorial.
+- Independencia.
+- Defensa de aliados.
+- Incumplimiento de tratado.
+- Disputa comercial.
+- Impago.
+- Bloqueo.
+- Recuperación de territorio.
+- Conquista.
+- Protección de derechos comerciales.
+
+Cada guerra debe registrar:
+
+- Atacantes.
+- Defensores.
+- Objetivo.
+- Fecha de inicio.
+- Territorios ocupados.
+- Batallas.
+- Costes.
+- Bajas.
+- Agotamiento.
+- Participación.
+- Puntuación de guerra.
+- Condiciones de paz.
+
+Permitir conflictos limitados, incursiones y guerras completas según las reglas de cada servidor.
+
+Las declaraciones deben tener tiempos de preparación y notificaciones suficientes para evitar ataques devastadores inesperados mientras un jugador está desconectado.
+
+---
+
+# 49. EJÉRCITOS Y RECLUTAMIENTO
+
+Los ejércitos deben formarse a partir de población y recursos reales.
+
+Tipos de reclutamiento:
+
+- Levas.
+- Milicias.
+- Ejército profesional.
+- Reservistas.
+- Mercenarios.
+- Unidades de élite.
+- Fuerzas de vasallos.
+- Tropas aliadas.
+
+Las levas deben reducir temporalmente la mano de obra civil.
+
+Los ejércitos profesionales requieren mantenimiento constante.
+
+Los soldados necesitan:
+
+- Alimentos.
+- Agua.
+- Salarios.
+- Armas.
+- Armaduras.
+- Equipamiento.
+- Animales.
+- Munición cuando corresponda.
+- Medicamentos.
+- Descanso.
+
+Unidades:
+
+- Infantería ligera.
+- Infantería pesada.
+- Lanceros.
+- Arqueros.
+- Ballesteros.
+- Caballería ligera.
+- Caballería pesada.
+- Exploradores.
+- Ingenieros.
+- Unidades de asedio.
+- Médicos.
+- Transportistas.
+- Unidades navales.
+- Unidades fantásticas especializadas.
+
+Cada unidad debe tener estadísticas, costes y funciones tácticas diferenciadas.
+
+No permitir ejércitos infinitos basados únicamente en riqueza monetaria.
+
+---
+
+# 50. COMBATE TÁCTICO
+
+Implementar batallas que tengan en cuenta:
+
+- Número de unidades.
+- Tipo de unidades.
+- Moral.
+- Experiencia.
+- Equipamiento.
+- Liderazgo.
+- Terreno.
+- Altitud.
+- Formaciones.
+- Visibilidad.
+- Clima.
+- Fatiga.
+- Suministros.
+- Refuerzos.
+- Fortificaciones.
+
+Permitir al jugador comandar sus fuerzas directamente o utilizar órdenes estratégicas y resolución automática.
+
+Formaciones:
+
+- Línea.
+- Columna.
+- Cuña.
+- Defensa cerrada.
+- Formación dispersa.
+- Flancos.
+- Retirada organizada.
+
+La resolución automática debe emplear las mismas reglas fundamentales que el combate directo.
+
+No permitir que desconectarse o utilizar resolución automática otorgue ventajas injustas.
+
+El resultado debe ser comprensible mediante informes de batalla.
+
+Las fuerzas derrotadas pueden retirarse, rendirse o dispersarse.
+
+La victoria no debe implicar siempre la eliminación completa del ejército contrario.
+
+---
+
+# 51. LOGÍSTICA MILITAR
+
+La logística debe ser uno de los principales factores de una guerra.
+
+Cada ejército consume suministros según su tamaño, composición y actividad.
+
+Los suministros pueden proceder de:
+
+- Almacenes militares.
+- Caravanas.
+- Bases aliadas.
+- Puertos.
+- Compras locales.
+- Producción propia.
+- Depósitos de campaña.
+
+Los ejércitos alejados de sus fuentes de suministro deben sufrir penalizaciones progresivas.
+
+El territorio hostil, el invierno y las infraestructuras destruidas deben aumentar los costes.
+
+Permitir crear depósitos militares, rutas de suministro y prioridades logísticas.
+
+Un ejército numeroso no debe poder mantenerse indefinidamente en una región sin recursos.
+
+Las guerras deben poder ganarse mediante resistencia económica y control de suministros, no únicamente mediante batallas.
+
+---
+
+# 52. FORTIFICACIONES Y ASEDIOS
+
+Las ciudades deben poder defenderse mediante construcciones físicas.
+
+Tipos de defensa:
+
+- Empalizadas.
+- Murallas de piedra.
+- Torres.
+- Puertas fortificadas.
+- Fosos.
+- Bastiones.
+- Castillos.
+- Fortalezas fronterizas.
+- Ciudadelas.
+- Fortificaciones costeras.
+
+Las defensas deben tener resistencia, guarnición, mantenimiento, munición y capacidad de reparación.
+
+Los asedios deben consumir tiempo y suministros.
+
+Permitir bloqueo, negociación de rendición y ocupación de objetivos.
+
+Crear ventanas de vulnerabilidad configuradas según reglas públicas del servidor.
+
+Las ciudades protegidas por desconexión no deben permitir abusos como lanzar ataques mientras son invulnerables.
+
+Limitar la destrucción permanente de edificios esenciales en guerras normales.
+
+La reconstrucción posterior debe ser una parte importante de la economía.
+
+---
+
+# 53. OCUPACIÓN Y TRATADOS DE PAZ
+
+Ganar una batalla no debe otorgar automáticamente soberanía sobre todas las parcelas enemigas.
+
+Diferenciar conquista militar de cesión legal.
+
+Al terminar una guerra, los participantes pueden negociar:
+
+- Cesión de parcelas.
+- Cesión de provincias.
+- Indemnizaciones.
+- Reparaciones periódicas.
+- Derechos comerciales.
+- Concesiones mineras.
+- Acceso portuario.
+- Desmilitarización.
+- Reconocimiento de independencia.
+- Liberación de territorios.
+- Vasallaje.
+- Anulación de tratados.
+- Intercambio de prisioneros.
+- Reapertura de rutas.
+
+Las condiciones deben depender de los objetivos, la situación militar y las reglas de rendición.
+
+Los territorios conquistados deben comenzar con un nivel de control bajo.
+
+Las treguas deben impedir declaraciones de guerra inmediatas entre las mismas partes.
+
+---
+
+# 54. AGOTAMIENTO DE GUERRA
+
+Crear un indicador de agotamiento.
+
+Debe aumentar por:
+
+- Bajas.
+- Movilización prolongada.
+- Escasez.
+- Deuda.
+- Ocupación enemiga.
+- Pérdida comercial.
+- Destrucción de edificios.
+- Inestabilidad.
+
+Consecuencias:
+
+- Descontento.
+- Reducción de productividad.
+- Deserciones.
+- Mayor dificultad de reclutamiento.
+- Presión para negociar.
+- Rebeliones.
+- Pérdida de legitimidad.
+
+El agotamiento debe reducirse mediante paz, recuperación económica, descanso de tropas y reconstrucción.
+
+La guerra debe ser una decisión costosa incluso para el vencedor.
+
+---
+
+# 55. ARMADA Y COMERCIO MARÍTIMO
+
+Implementar mares y ríos navegables con importancia estratégica real.
+
+Tipos de barcos:
+
+- Pesqueros.
+- Barcazas.
+- Transportes.
+- Mercantes.
+- Exploradores.
+- Escoltas.
+- Buques de guerra.
+- Grandes navíos.
+- Embarcaciones especiales de bosses.
+
+Los puertos deben tener capacidad limitada de atraque, carga, descarga y reparación.
+
+Permitir rutas marítimas internacionales, colonización de islas, expediciones y comercio de larga distancia.
+
+Los estrechos y canales pueden convertirse en puntos estratégicos.
+
+Los gobiernos pueden cobrar peajes por infraestructuras que controlen legalmente, conforme a tratados.
+
+Los bloqueos navales deben afectar al comercio y al suministro.
+
+La piratería debe ser una actividad de riesgo dentro de las zonas y reglas PvP correspondientes.
+
+---
+
+# 56. ESPIONAJE E INTELIGENCIA
+
+Crear un sistema de información imperfecta.
+
+Los jugadores no deben conocer automáticamente todos los recursos, ejércitos, reservas y planes de otros reinos.
+
+Implementar:
+
+- Exploradores.
+- Informantes.
+- Redes de inteligencia.
+- Reconocimiento militar.
+- Contraespionaje.
+- Espionaje industrial.
+- Inteligencia comercial.
+- Descubrimiento de movimientos conocidos.
+- Detección de conspiraciones.
+
+La información debe tener antigüedad y fiabilidad.
+
+Mostrar estimaciones en lugar de cifras exactas cuando la información sea incompleta.
+
+Las operaciones deben tener costes, tiempo, riesgo y posibilidades de detección.
+
+Evitar acciones de espionaje que permitan borrar instantáneamente meses de progreso.
+
+---
+
+# 57. REINOS NPC
+
+El mundo debe contener civilizaciones gestionadas por inteligencia artificial.
+
+No limitar los NPC a comerciantes estáticos o enemigos simples.
+
+Los reinos NPC deben:
+
+- Construir ciudades.
+- Explotar recursos.
+- Producir mercancías.
+- Consumir recursos.
+- Comerciar.
+- Gestionar población.
+- Investigar.
+- Contratar trabajadores.
+- Administrar territorios.
+- Negociar.
+- Formar alianzas.
+- Movilizar ejércitos.
+- Declarar guerras.
+- Defender sus fronteras.
+- Colonizar regiones.
+- Sufrir crisis.
+- Expandirse o retroceder.
+
+Deben utilizar las mismas reglas económicas básicas que los jugadores, con excepciones explícitas para facciones especiales.
+
+Evitar que la IA genere recursos ilimitados invisiblemente.
+
+Cada reino NPC debe tener una personalidad estratégica diferenciada.
+
+Ejemplos:
+
+- Reino agrícola pacífico.
+- República marítima.
+- Imperio expansionista.
+- Confederación minera.
+- Nación aislacionista.
+- Liga de comerciantes.
+- Tribu nómada.
+- Estado académico.
+- Ciudad fortaleza.
+- Reino mercenario.
+
+La IA debe reaccionar a la situación del mundo y no seguir exclusivamente guiones fijos.
+
+---
+
+# 58. REINOS BOSS
+
+Los bosses principales del juego deben ser civilizaciones completas.
+
+Cada reino boss debe tener territorio, economía propia, ejército, capital, fortalezas, gobernantes, mecánicas exclusivas, objetivos estratégicos y fases de comportamiento.
+
+No diseñarlos únicamente como enemigos con mucha vida.
+
+Cada boss debe representar un desafío militar, económico, logístico o político diferente.
+
+## Boss 1: El Imperio de las Cenizas
+
+Civilización oscura asentada en territorios volcánicos.
+
+Especialidades:
+
+- Metalurgia avanzada.
+- Obsidiana.
+- Forjas especiales.
+- Unidades resistentes al calor.
+- Fortalezas volcánicas.
+
+Produce materiales exclusivos y necesita recursos minerales.
+
+Su expansión puede generar regiones contaminadas que requieren recuperación.
+
+Recompensas:
+
+- Tecnologías de fundición.
+- Acceso a minerales especiales.
+- Equipamiento volcánico.
+- Planos de edificios.
+
+## Boss 2: La Corona del Invierno
+
+Reino situado en regiones heladas.
+
+Especialidades:
+
+- Defensa.
+- Movilidad en nieve.
+- Cristales de hielo.
+- Fortificaciones climáticas.
+
+Su dificultad principal reside en el mantenimiento de suministros durante campañas prolongadas.
+
+Recompensas:
+
+- Tecnologías de conservación.
+- Equipamiento térmico.
+- Materiales especiales.
+- Conocimientos climáticos.
+
+## Boss 3: El Imperio de los Muertos
+
+Civilización sobrenatural con economía alternativa.
+
+Utiliza energía arcana y recursos funerarios en lugar de una economía alimentaria convencional.
+
+Debe tener límites explícitos de producción y mantenimiento.
+
+Puede generar corrupción territorial y aprovechar campos de batalla abandonados conforme a reglas visibles.
+
+Recompensas:
+
+- Tecnologías arcanas.
+- Materiales oscuros.
+- Métodos defensivos especiales.
+
+## Boss 4: La Confederación Dorada
+
+Potencia comercial y financiera NPC.
+
+Especialidades:
+
+- Banca.
+- Comercio.
+- Mercenarios.
+- Influencia diplomática.
+- Control de rutas.
+
+Puede competir con los jugadores mediante precios, tratados y financiación de reinos aliados.
+
+No debe ser derrotada necesariamente mediante conquista.
+
+También debe ser posible vencer su desafío mediante competencia comercial, independencia económica o negociación.
+
+Recompensas:
+
+- Instituciones financieras.
+- Licencias comerciales.
+- Infraestructura portuaria.
+- Acceso preferente a mercados.
+
+## Boss 5: La Fortaleza de Hierro
+
+Civilización montañosa especializada en minería e ingeniería.
+
+Controla minas profundas, túneles y fortalezas.
+
+Su estructura obliga a preparar campañas logísticas y asedios prolongados.
+
+Recompensas:
+
+- Tecnología minera.
+- Ingeniería avanzada.
+- Herramientas.
+- Concesiones de explotación.
+
+## Boss 6: El Trono de las Mareas
+
+Potencia marítima asentada en archipiélagos.
+
+Controla rutas comerciales, estrechos y puertos fortificados.
+
+Utiliza flotas, comercio y bloqueos como herramientas estratégicas.
+
+Recompensas:
+
+- Planos navales.
+- Nuevas rutas.
+- Tecnologías portuarias.
+- Recursos oceánicos.
+
+## Boss 7: El Imperio del Vacío
+
+Amenaza de final de temporada.
+
+Puede emerger progresivamente en zonas inexploradas del mapa.
+
+Debe requerir cooperación entre numerosas civilizaciones.
+
+Su expansión debe anunciarse con suficiente antelación y ofrecer objetivos escalonados.
+
+No debe destruir inevitablemente todo el servidor si los jugadores no participan.
+
+---
+
+# 59. EVENTOS MUNDIALES Y BOSSES DINÁMICOS
+
+Los reinos boss deben poder pasar por estados:
+
+- Inactividad.
+- Desarrollo.
+- Exploración.
+- Expansión.
+- Movilización.
+- Conflicto.
+- Crisis.
+- Derrota.
+- Reconstrucción.
+
+Su actividad puede depender del tiempo, desarrollo global, objetivos completados y acontecimientos mundiales.
+
+Las recompensas deben distribuirse considerando múltiples contribuciones:
+
+- Combate.
+- Transporte.
+- Financiación.
+- Producción de armas.
+- Suministro alimentario.
+- Exploración.
+- Defensa.
+- Construcción.
+- Participación diplomática.
+
+Evitar que únicamente el jugador que realiza el último ataque obtenga las recompensas.
+
+Permitir derrotas parciales, tratados, contención territorial y objetivos económicos.
+
+Algunos reinos boss pueden volver a surgir en futuras temporadas o regiones, siguiendo reglas conocidas.
+
+---
+
+# 60. CLIMA, ESTACIONES Y DESASTRES
+
+Crear un sistema dinámico de condiciones meteorológicas.
+
+Fenómenos:
+
+- Lluvia.
+- Nieve.
+- Tormentas.
+- Sequías.
+- Olas de calor.
+- Inundaciones.
+- Heladas.
+- Incendios.
+- Ventiscas.
+- Tormentas marítimas.
+- Terremotos.
+- Erupciones.
+- Plagas agrícolas.
+
+Los fenómenos deben depender de bioma, estación y geografía.
+
+Deben afectar a agricultura, movimiento, navegación, extracción minera, salud, consumo y comercio.
+
+Los jugadores pueden prepararse construyendo reservas, infraestructura resistente, sistemas de drenaje y servicios de emergencia.
+
+Evitar desastres totalmente imprevisibles capaces de destruir de forma irreversible un reino desarrollado.
+
+Las amenazas importantes deben tener mecanismos de prevención y recuperación.
+
+---
+
+# 61. SALUD PÚBLICA Y EPIDEMIAS
+
+La población debe tener un nivel de salud regional.
+
+Factores:
+
+- Alimentación.
+- Agua potable.
+- Vivienda.
+- Higiene.
+- Contaminación.
+- Densidad.
+- Servicios sanitarios.
+- Clima.
+- Acceso a medicamentos.
+
+Las enfermedades pueden propagarse mediante población y rutas comerciales, utilizando un modelo abstracto y equilibrado.
+
+Los gobiernos pueden construir hospitales, establecer medidas sanitarias, financiar investigación y mantener reservas de medicamentos.
+
+Las epidemias deben crear retos económicos y logísticos.
+
+Los mercados deben reaccionar a cambios de demanda de productos médicos.
+
+No convertir este sistema en una simulación excesivamente punitiva o incontrolable.
+
+---
+
+# 62. REBELIONES Y CONFLICTOS INTERNOS
+
+Las rebeliones deben surgir de problemas identificables.
+
+Causas:
+
+- Impuestos excesivos.
+- Hambre.
+- Desempleo.
+- Falta de control.
+- Pérdida de privilegios.
+- Corrupción.
+- Conquista reciente.
+- Escasez de vivienda.
+- Derrota militar.
+- Disputas políticas.
+- Desigualdad.
+- Agotamiento de guerra.
+
+Las rebeliones pueden evolucionar mediante:
+
+- Protestas.
+- Huelgas.
+- Peticiones.
+- Movimientos políticos.
+- Desobediencia.
+- Insurrección.
+- Independencia regional.
+
+El jugador debe poder responder mediante reformas, negociación, inversión, autonomía, cambios de gobierno o intervención militar dentro de las mecánicas del juego.
+
+Mostrar advertencias y causas antes de que una crisis alcance niveles graves.
+
+---
+
+# 63. EXPLORACIÓN Y NIEBLA DE GUERRA
+
+Cada jugador debe descubrir el mundo progresivamente.
+
+Distinguir:
+
+- Territorio desconocido.
+- Territorio explorado.
+- Territorio visible actualmente.
+- Territorio con información antigua.
+- Territorio observado mediante inteligencia.
+
+Las expediciones pueden descubrir:
+
+- Nuevas tierras.
+- Yacimientos.
+- Ruinas.
+- Tesoros.
+- Asentamientos perdidos.
+- Criaturas.
+- Tecnologías.
+- Rutas comerciales.
+- Reinos ocultos.
+- Reliquias.
+- Mazmorras.
+
+Permitir vender mapas e intercambiar información geográfica.
+
+Los exploradores pueden establecer campamentos y puestos avanzados.
+
+Las recompensas de exploración deben evitar convertirse en una fuente monetaria infinita.
+
+---
+
+# 64. COLONIZACIÓN
+
+Permitir fundar asentamientos fuera del territorio principal.
+
+Una expedición colonial requiere:
+
+- Población.
+- Alimentos.
+- Herramientas.
+- Materiales.
+- Transporte.
+- Financiación.
+- Protección.
+
+Las colonias deben comenzar dependiendo parcialmente del reino fundador.
+
+Posteriormente pueden desarrollar su propia economía.
+
+Las colonias pueden convertirse en:
+
+- Puertos.
+- Centros agrícolas.
+- Enclaves mineros.
+- Bases comerciales.
+- Ciudades.
+- Provincias.
+- Reinos autónomos.
+
+La distancia administrativa debe influir en su integración.
+
+Las colonias excesivamente alejadas pueden requerir autonomía o administraciones regionales.
+
+---
+
+# 65. INFRAESTRUCTURA ESTRATÉGICA
+
+La infraestructura debe tener un papel central.
+
+Tipos de carreteras:
+
+- Sendero.
+- Camino de tierra.
+- Camino acondicionado.
+- Carretera empedrada.
+- Calzada avanzada.
+
+Cada nivel modifica velocidad, capacidad, mantenimiento y proximidad administrativa.
+
+Permitir proyectos especiales:
+
+- Puentes.
+- Túneles.
+- Canales.
+- Acueductos.
+- Grandes puertos.
+- Sistemas defensivos.
+- Redes de comunicación.
+
+Los jugadores pueden financiar infraestructura en territorios extranjeros mediante acuerdos.
+
+Un puente internacional puede pertenecer conjuntamente a varios reinos.
+
+Los proyectos de infraestructura pueden aumentar el valor económico de regiones enteras.
+
+---
+
+# 66. PLANIFICACIÓN URBANA
+
+Permitir establecer distritos:
+
+- Residenciales.
+- Comerciales.
+- Industriales.
+- Administrativos.
+- Agrícolas.
+- Militares.
+- Portuarios.
+- Culturales.
+- Financieros.
+- Académicos.
+- Mineros.
+
+Cada distrito debe beneficiarse de determinadas condiciones.
+
+Las industrias pueden beneficiarse de almacenes cercanos, trabajadores y acceso a transporte.
+
+Las viviendas deben beneficiarse de servicios, seguridad y baja contaminación.
+
+Los mercados deben beneficiarse de conectividad, población y capacidad logística.
+
+Incluir herramientas de planificación urbana y mapas de calor.
+
+No imponer diseños de ciudad idénticos.
+
+Permitir diseños eficientes, históricos, orgánicos, estéticos o defensivos.
+
+---
+
+# 67. ESPECIALIZACIÓN ECONÓMICA DE LOS REINOS
+
+El juego debe permitir que diferentes civilizaciones tengan modelos económicos completamente distintos.
+
+Ejemplos:
+
+## Reino agrícola
+
+Produce grandes cantidades de alimentos y exporta excedentes.
+
+## Reino minero
+
+Controla yacimientos estratégicos y vende materias primas.
+
+## Reino industrial
+
+Importa materias primas y exporta productos elaborados.
+
+## República comercial
+
+Obtiene beneficios del transporte, intermediación, mercados y servicios.
+
+## Potencia financiera
+
+Financia proyectos, ofrece créditos y participa en inversiones.
+
+## Reino naval
+
+Controla rutas marítimas y servicios portuarios.
+
+## Potencia científica
+
+Investiga tecnologías y vende conocimientos.
+
+## Reino militar
+
+Ofrece mercenarios, protección y alianzas.
+
+## Reino energético
+
+Produce combustible y suministra industrias.
+
+## Ciudad-Estado
+
+Controla poco territorio, pero concentra población, riqueza y comercio.
+
+No exigir que todos los jugadores produzcan todos los recursos.
+
+La dependencia comercial debe ser una parte natural del juego.
+
+Sin embargo, cada jugador debe disponer de alternativas razonables para sobrevivir si un socio comercial deja de suministrarle productos esenciales.
+
+---
+
+# 68. MONOPOLIOS Y COMPETENCIA
+
+Permitir que jugadores desarrollen posiciones dominantes en determinados mercados.
+
+Un reino puede controlar gran parte de la producción de hierro, pero su poder debe estar condicionado por:
+
+- Costes de extracción.
+- Recursos alternativos.
+- Nuevos descubrimientos.
+- Reciclaje.
+- Sustitución de materiales.
+- Importaciones.
+- Competidores.
+- Coaliciones comerciales.
+- Cambios tecnológicos.
+
+Evitar monopolios permanentes imposibles de desafiar.
+
+Permitir acuerdos comerciales, carteles NPC, competencias empresariales y leyes de regulación económica.
+
+Los monopolios deben generar oportunidades de beneficio, pero también incentivar a otros jugadores a buscar alternativas.
+
+---
+
+# 69. MARAVILLAS Y MEGAPROYECTOS
+
+Crear construcciones de gran escala.
+
+Ejemplos:
+
+- Gran canal continental.
+- Bolsa comercial internacional.
+- Biblioteca imperial.
+- Fortaleza monumental.
+- Puerto gigantesco.
+- Universidad continental.
+- Gran observatorio.
+- Palacio de las naciones.
+- Red de carreteras imperiales.
+- Complejo industrial.
+- Puente intercontinental ficticio donde la geografía lo permita.
+
+Cada megaproyecto debe requerir grandes inversiones, materiales de múltiples sectores, trabajadores especializados y tiempo.
+
+Permitir financiar proyectos cooperativamente.
+
+Los participantes pueden recibir participación económica, prestigio o derechos de uso.
+
+Las maravillas deben proporcionar ventajas especializadas, no bonificaciones ilimitadas acumulables.
+
+---
+
+# 70. AUTOMATIZACIÓN Y DELEGACIÓN
+
+Inspirarse en la automatización configurable de Europa Universalis V.
+
+El jugador debe poder gestionar manualmente sistemas detallados o delegarlos.
+
+Automatizaciones disponibles:
+
+- Asignación de trabajadores.
+- Producción.
+- Gestión de almacenes.
+- Importaciones.
+- Exportaciones.
+- Construcción.
+- Impuestos.
+- Investigación.
+- Reclutamiento.
+- Transporte.
+- Presupuesto.
+- Gobernadores.
+- Reparaciones.
+- Mantenimiento.
+- Gestión de reservas.
+
+Permitir crear reglas condicionales.
+
+Ejemplos:
+
+Si las reservas de trigo son inferiores a 500 unidades, comprar hasta recuperar un objetivo de 1.000.
+
+Si el precio del acero supera un límite establecido, detener temporalmente determinadas exportaciones.
+
+Si una provincia tiene menos del 40 % de control, priorizar proyectos administrativos.
+
+Si una mina tiene reservas inferiores a un umbral, reducir inversiones y buscar nuevos yacimientos.
+
+Cada automatización debe respetar presupuestos y límites establecidos.
+
+Mostrar las decisiones automáticas y permitir desactivarlas en cualquier momento.
+
+La automatización debe reducir micromanagement, no eliminar decisiones estratégicas.
+
+---
+
+# 71. INTELIGENCIA ARTIFICIAL DE LOS NPC
+
+Diseñar una IA basada en objetivos, prioridades y evaluación de utilidad.
+
+Cada reino NPC debe evaluar:
+
+- Seguridad.
+- Alimentos.
+- Solvencia.
+- Rentabilidad.
+- Necesidades sociales.
+- Riesgos.
+- Oportunidades territoriales.
+- Relaciones diplomáticas.
+- Recursos estratégicos.
+- Amenazas militares.
+
+Las decisiones deben depender de personalidades y objetivos.
+
+Un reino comercial debe priorizar mercados y rutas rentables.
+
+Un reino militarista puede invertir más en defensa y expansión.
+
+Un reino agrícola debe proteger sus zonas fértiles.
+
+Implementar planificación jerárquica:
+
+- Objetivos estratégicos a largo plazo.
+- Decisiones regionales.
+- Tareas locales.
+- Reacción a emergencias.
+
+La IA debe poder reconocer errores y modificar planes.
+
+Debe conservar recursos suficientes para recuperarse de crisis previsibles.
+
+---
+
+# 72. INTERFAZ GENERAL
+
+La interfaz debe combinar la claridad visual de un juego pixel art con la profundidad informativa de un juego de gran estrategia.
+
+Barra superior persistente con indicadores:
+
+- Tesoro.
+- Balance.
+- Población.
+- Alimentos.
+- Madera.
+- Piedra.
+- Hierro.
+- Trabajadores.
+- Capacidad administrativa.
+- Estabilidad.
+- Ejército.
+- Fecha.
+- Notificaciones.
+
+Menú lateral con acceso a:
+
+- Personaje.
+- Reino.
+- Construcción.
+- Economía.
+- Mercado.
+- Producción.
+- Población.
+- Gobierno.
+- Diplomacia.
+- Ejército.
+- Investigación.
+- Logística.
+- Territorio.
+- Alianzas.
+- Estadísticas.
+- Configuración.
+
+Minimapa con selección de capas.
+
+Panel contextual al seleccionar tiles, edificios, personajes, ejércitos o provincias.
+
+Permitir cerrar y reorganizar paneles.
+
+Incluir atajos de teclado, buscador global y filtros.
+
+La interfaz debe utilizar ventanas funcionales, no grandes espacios vacíos ni elementos decorativos innecesarios.
+
+---
+
+# 73. MODOS DE MAPA
+
+Crear modos de visualización especializados.
+
+Como mínimo:
+
+1. Mapa físico.
+2. Mapa político.
+3. Mapa de propietarios.
+4. Mapa de ocupación.
+5. Mapa de control territorial.
+6. Mapa de proximidad administrativa.
+7. Mapa de acceso comercial.
+8. Mapa de mercados.
+9. Mapa de rutas comerciales.
+10. Mapa de precios.
+11. Mapa de recursos.
+12. Mapa geológico.
+13. Mapa de fertilidad.
+14. Mapa de población.
+15. Mapa de densidad.
+16. Mapa de culturas.
+17. Mapa de religiones ficticias.
+18. Mapa de riqueza.
+19. Mapa de impuestos.
+20. Mapa de producción.
+21. Mapa de consumo.
+22. Mapa de infraestructura.
+23. Mapa diplomático.
+24. Mapa de alianzas.
+25. Mapa militar.
+26. Mapa de suministros.
+27. Mapa de fortificaciones.
+28. Mapa de rebelión.
+29. Mapa de contaminación.
+30. Mapa climático.
+31. Mapa de instituciones.
+32. Mapa de migración.
+33. Mapa de amenazas boss.
+34. Mapa de autonomía provincial.
+35. Mapa de desempleo.
+
+Cada modo debe tener leyenda, colores claros, filtros y explicaciones al pasar el cursor.
+
+Respetar la niebla de guerra y los permisos de información.
+
+---
+
+# 74. PANEL ECONÓMICO AVANZADO
+
+Crear una interfaz económica comparable en profundidad conceptual a los juegos de gran estrategia modernos.
+
+Mostrar:
+
+- Producto económico total.
+- Producción por sector.
+- Ingresos públicos.
+- Gastos públicos.
+- Patrimonio.
+- Deuda.
+- Déficit o superávit.
+- Balanza comercial.
+- Importaciones.
+- Exportaciones.
+- Riqueza por habitante.
+- Salarios.
+- Desempleo.
+- Coste de vida.
+- Inflación.
+- Rentabilidad industrial.
+- Reservas estratégicas.
+- Dependencia extranjera.
+- Consumo.
+- Producción agrícola.
+- Participación en mercados.
+
+Permitir consultar datos diarios, semanales, mensuales y anuales del tiempo del juego.
+
+Incluir gráficos de evolución, comparaciones históricas y filtros por provincia.
+
+Definir correctamente cada indicador.
+
+El crecimiento de la cantidad de dinero no debe confundirse con crecimiento de la producción económica real.
+
+El valor económico nacional no debe confundirse con saldo de la tesorería pública.
+
+---
+
+# 75. PANEL DE MERCADO
+
+Mostrar una interfaz de mercado con:
+
+- Buscador.
+- Categorías de mercancías.
+- Iconos pixel art.
+- Precio actual.
+- Precio histórico.
+- Oferta.
+- Demanda.
+- Existencias.
+- Volumen.
+- Órdenes de compra.
+- Órdenes de venta.
+- Últimas operaciones.
+- Coste de transporte.
+- Aranceles.
+- Beneficio comercial estimado.
+
+Permitir comparar precios entre diferentes mercados.
+
+Incluir una herramienta de búsqueda de rutas rentables.
+
+La herramienta debe considerar capacidad logística, aranceles, riesgos y órdenes disponibles.
+
+Permitir guardar productos favoritos y crear alertas de precios.
+
+Mostrar claramente cuándo la información procede de estimaciones o datos incompletos.
+
+---
+
+# 76. PANEL DE PROVINCIA
+
+Al seleccionar una provincia, mostrar:
+
+- Nombre.
+- Propietario legal.
+- Controlador efectivo.
+- Capital provincial.
+- Población.
+- Superficie.
+- Nivel de desarrollo.
+- Control.
+- Autonomía.
+- Integración.
+- Estabilidad.
+- Cultura.
+- Recursos.
+- Producción.
+- Consumo.
+- Recaudación.
+- Mercado asociado.
+- Acceso comercial.
+- Infraestructura.
+- Edificios.
+- Trabajadores.
+- Fortificaciones.
+- Riesgo de rebelión.
+- Gobernador.
+
+Permitir gestionar políticas regionales, prioridades de construcción, impuestos, concesiones y suministros.
+
+Mostrar razones detalladas de cualquier valor.
+
+Si el control territorial es del 35 %, el jugador debe saber qué factores lo reducen y cómo mejorarlo.
+
+---
+
+# 77. SISTEMA DE NOTIFICACIONES
+
+Crear notificaciones agrupadas por prioridad.
+
+Críticas:
+
+- Ataques.
+- Crisis alimentaria.
+- Quiebra.
+- Rebelión.
+- Vencimiento de tratados.
+- Amenazas boss.
+
+Importantes:
+
+- Escasez industrial.
+- Cambios de mercado.
+- Descubrimiento de recursos.
+- Contratos incumplidos.
+- Problemas administrativos.
+- Falta de trabajadores.
+
+Informativas:
+
+- Construcción completada.
+- Investigación finalizada.
+- Llegada de mercancías.
+- Aumento demográfico.
+- Beneficios comerciales.
+- Acontecimientos culturales.
+
+Permitir personalizar notificaciones y evitar spam.
+
+Cada aviso importante debe permitir navegar directamente al problema.
+
+---
+
+# 78. HISTORIA DEL MUNDO
+
+Crear una cronología persistente.
+
+Registrar:
+
+- Fundación de reinos.
+- Conquistas.
+- Tratados.
+- Guerras.
+- Batallas.
+- Cambios de fronteras.
+- Crisis económicas.
+- Instituciones.
+- Descubrimientos.
+- Grandes construcciones.
+- Caída de civilizaciones.
+- Derrota de bosses.
+- Récords comerciales.
+- Cambios de gobierno.
+
+Permitir consultar mapas históricos de fronteras.
+
+Crear un periódico mundial generado automáticamente a partir de acontecimientos reales de la simulación.
+
+Ejemplos:
+
+«La República de Valdoria inaugura el mayor puerto comercial del continente».
+
+«El precio del hierro aumenta tras el cierre de tres minas fronterizas».
+
+«Cinco reinos forman una coalición contra la Corona del Invierno».
+
+Las noticias generadas deben basarse en eventos registrados y no inventar acontecimientos que no hayan ocurrido.
+
+---
+
+# 79. MULTIJUGADOR PERSISTENTE
+
+El mundo debe continuar funcionando aunque determinados jugadores estén desconectados.
+
+Los sistemas económicos, productivos y logísticos deben seguir reglas persistentes.
+
+No es necesario mantener todas las zonas simuladas a máxima resolución.
+
+Utilizar simulación agregada para regiones sin jugadores presentes.
+
+Los jugadores desconectados pueden configurar:
+
+- Prioridades económicas.
+- Límites de compras.
+- Reservas.
+- Automatizaciones.
+- Postura defensiva.
+- Gestión de contratos.
+- Presupuestos.
+- Delegación administrativa.
+
+El progreso offline debe ser equilibrado.
+
+No debe ser necesario permanecer conectado constantemente para competir.
+
+Las amenazas militares graves deben respetar periodos de aviso y ventanas de asedio.
+
+Implementar mecanismos contra el abandono masivo de territorios y cuentas.
+
+---
+
+# 80. TIPOS DE SERVIDORES
+
+Crear diferentes configuraciones.
+
+Servidor estándar:
+
+Supervivencia, economía, diplomacia y PvP regulado.
+
+Servidor pacífico:
+
+Construcción, economía, comercio y conflictos principalmente contra NPC.
+
+Servidor hardcore:
+
+Mayor dificultad, menos protecciones y conflictos más exigentes.
+
+Servidor roleplay:
+
+Diplomacia, instituciones, personajes y reglas específicas.
+
+Servidor competitivo:
+
+Temporadas, objetivos, clasificación y reglas equilibradas.
+
+Servidor privado:
+
+Configuraciones personalizadas para grupos.
+
+Permitir modificar:
+
+- Velocidad temporal.
+- Dificultad.
+- Tamaño de mapa.
+- Recursos.
+- Número de jugadores.
+- Actividad NPC.
+- Intensidad de bosses.
+- Reglas PvP.
+- Ventanas de asedio.
+- Velocidad de investigación.
+- Duración de temporadas.
+
+---
+
+# 81. TIEMPO Y SIMULACIÓN
+
+El juego debe funcionar en tiempo real con simulaciones periódicas.
+
+Diferenciar frecuencias:
+
+- Movimiento y combate: alta frecuencia.
+- Producción local: intervalos cortos.
+- Economía: intervalos regulares.
+- Consumo: intervalos adecuados.
+- Demografía: intervalos más amplios.
+- Instituciones: evolución lenta.
+- Clima y estaciones: calendario global.
+
+Como valores iniciales orientativos:
+
+- Movimiento y combate: aproximadamente 10–30 actualizaciones por segundo según necesidades.
+- Producción y logística: actualización cada pocos segundos o minutos.
+- Mercado: ejecución de transacciones cuando existan órdenes compatibles.
+- Fiscalidad: ciclos periódicos configurables.
+- Población: ciclos agregados.
+- Estaciones: ciclos de varios días reales según el servidor.
+
+No utilizar el mismo tick para todos los sistemas.
+
+La velocidad temporal debe permitir sesiones cortas y campañas largas.
+
+La simulación debe ser reproducible cuando sea posible y auditable mediante registros.
+
+---
+
+# 82. ARQUITECTURA TÉCNICA
+
+Diseñar una arquitectura modular.
+
+Separar sistemas:
+
+- Renderizado.
+- Entrada.
+- Mundo.
+- Terreno.
+- Entidades.
+- Inventarios.
+- Recursos.
+- Construcción.
+- Producción.
+- Población.
+- Mercado.
+- Finanzas.
+- Logística.
+- Gobierno.
+- Diplomacia.
+- Guerra.
+- Inteligencia artificial.
+- Investigación.
+- Eventos.
+- Persistencia.
+- Red.
+- Interfaces.
+
+Usar una arquitectura cliente-servidor con servidor autoritativo.
+
+El cliente nunca debe poder decidir unilateralmente:
+
+- Cantidades de recursos.
+- Saldo monetario.
+- Propiedad territorial.
+- Resultados de combate.
+- Validez de transacciones.
+- Posición definitiva de unidades.
+- Desbloqueos tecnológicos.
+- Recompensas.
+
+Las operaciones importantes deben ser verificadas por el servidor.
+
+Si no existe un motor seleccionado, evaluar alternativas como Godot o una arquitectura web 2D antes de decidir, atendiendo al equipo, rendimiento, plataformas y necesidades multijugador.
+
+No asumir que un prototipo local es automáticamente apto para miles de jugadores.
+
+Diseñar primero una base funcional y modular que pueda ampliarse.
+
+---
+
+# 83. GENERACIÓN Y RENDERIZADO DEL MAPA
+
+Dividir el mapa en chunks.
+
+Cada chunk debe cargarse, descargarse y actualizarse según proximidad, actividad y relevancia.
+
+Utilizar:
+
+- Tilemaps.
+- Agrupación de renderizado.
+- Atlas de sprites.
+- Niveles de detalle.
+- Culling.
+- Cachés.
+- Carga progresiva.
+- Renderizado de regiones visibles.
+- Generación reproducible mediante semillas.
+
+En niveles altos de zoom, representar ciudades con iconos y ejércitos con agrupaciones estratégicas.
+
+En niveles bajos, mostrar edificios y NPC detallados.
+
+No intentar renderizar simultáneamente todos los habitantes, edificios y tiles del continente.
+
+Diferenciar representación gráfica de estado de simulación.
+
+---
+
+# 84. MODELO DE DATOS
+
+Definir entidades persistentes como mínimo:
+
+- Player.
+- Character.
+- Kingdom.
+- Government.
+- Region.
+- Province.
+- Territory.
+- Tile.
+- Settlement.
+- Building.
+- ResourceDefinition.
+- ResourceDeposit.
+- Inventory.
+- InventoryReservation.
+- PopulationGroup.
+- HouseholdGroup.
+- Job.
+- SocialEstate.
+- Company.
+- ProductionRecipe.
+- ProductionOrder.
+- Market.
+- MarketOrder.
+- Transaction.
+- TradeRoute.
+- Shipment.
+- TariffPolicy.
+- TaxPolicy.
+- Treasury.
+- LedgerEntry.
+- Bank.
+- Loan.
+- Contract.
+- Army.
+- MilitaryUnit.
+- Battle.
+- Occupation.
+- Alliance.
+- Treaty.
+- War.
+- PeaceAgreement.
+- Technology.
+- Institution.
+- NPCFaction.
+- BossKingdom.
+- WorldEvent.
+
+Cada entidad debe tener identificador estable, estado, versión, fecha de creación y referencias necesarias.
+
+Definir claramente las relaciones y restricciones entre entidades.
+
+No guardar datos importantes únicamente en elementos visuales de la interfaz.
+
+Los edificios, parcelas, inventarios y transacciones deben persistir tras reiniciar el servidor.
+
+---
+
+# 85. CONSISTENCIA ECONÓMICA
+
+Implementar reglas de conservación.
+
+Ninguna transacción puede gastar dinero inexistente.
+
+Ninguna venta puede entregar recursos que no estén disponibles o reservados.
+
+Ningún edificio puede producir sin consumir los insumos requeridos.
+
+Ninguna expedición puede utilizar dos veces la misma mercancía.
+
+Ningún territorio puede tener dos propietarios legales incompatibles simultáneamente.
+
+Cada transferencia de dinero debe registrar origen, destino, cantidad, motivo e identificador de transacción.
+
+Utilizar un libro contable auditable.
+
+Para el dinero, evitar errores de precisión mediante unidades enteras de valor mínimo o métodos decimales exactos.
+
+Las operaciones repetidas por problemas de conexión deben ser idempotentes cuando corresponda.
+
+Evitar duplicaciones mediante control transaccional y restricciones de concurrencia.
+
+Implementar pruebas automáticas para comprobar conservación monetaria y de materiales.
+
+---
+
+# 86. RENDIMIENTO Y ESCALABILIDAD
+
+No simular individualmente millones de ciudadanos fuera de zonas activas.
+
+Utilizar grupos de población y modelos agregados.
+
+Agrupar:
+
+- Trabajadores.
+- Consumo.
+- Producción.
+- Ejércitos lejanos.
+- Caravanas.
+- Inventarios regionales.
+- Migraciones.
+
+Actualizar regiones por prioridad.
+
+Utilizar cálculos incrementales cuando cambien los datos.
+
+No recalcular continuamente todos los mercados y rutas si no existen cambios relevantes.
+
+Mantener cachés de rutas con invalidación al modificar infraestructura, fronteras o condiciones.
+
+Medir rendimiento con escenarios de carga.
+
+Crear pruebas para:
+
+- Cientos o miles de edificios.
+- Numerosas órdenes de mercado.
+- Múltiples guerras.
+- Grandes volúmenes de mercancías.
+- Conexiones y desconexiones.
+- Caídas y recuperación del servidor.
+
+Establecer límites de capacidad a partir de pruebas reales, no cifras arbitrarias de jugadores soportados.
+
+---
+
+# 87. SEGURIDAD Y SISTEMAS ANTITRAMPAS
+
+Implementar:
+
+- Validación de acciones en servidor.
+- Autenticación segura.
+- Permisos.
+- Límites de frecuencia.
+- Registros de operaciones.
+- Detección de duplicación.
+- Detección de movimientos inválidos.
+- Control de transacciones.
+- Protección frente a manipulación de paquetes.
+- Detección de automatización abusiva.
+- Moderación de chat.
+- Sistemas de denuncia.
+- Copias de seguridad.
+- Recuperación administrativa controlada.
+
+Las herramientas de moderación deben tener permisos específicos y trazabilidad.
+
+Los administradores no deben modificar silenciosamente la economía competitiva.
+
+El comercio entre cuentas relacionadas puede estar sujeto a monitorización para detectar explotación de recompensas iniciales.
+
+No prohibir automáticamente operaciones legítimas únicamente por resultar atípicas.
+
+---
+
+# 88. EQUILIBRIO Y PREVENCIÓN DE ABUSOS
+
+Evitar estrategias dominantes permanentes.
+
+Problemas que deben prevenirse:
+
+- Expansión territorial ilimitada.
+- Ataques continuos contra principiantes.
+- Monopolios imposibles de romper.
+- Duplicación de recursos.
+- Inflación infinita.
+- Ejércitos sin mantenimiento.
+- Mercados sin liquidez.
+- Manipulación de cuentas alternativas.
+- Alianzas invencibles sin costes.
+- Acumulación de riqueza sin riesgos ni mantenimiento.
+- Pérdida completa de progreso offline.
+- Bloqueo de acceso a recursos imprescindibles.
+- Abuso de protecciones PvP.
+
+Implementar costes crecientes de administración, mantenimiento de infraestructura, desgaste, necesidades demográficas y costes de oportunidad.
+
+El equilibrio debe surgir preferentemente de sistemas económicos y estratégicos coherentes, no de restricciones arbitrarias.
+
+No castigar automáticamente a los jugadores por ser ricos o eficientes.
+
+Ofrecer oportunidades de recuperación y competencia para reinos pequeños.
+
+---
+
+# 89. PROTECCIÓN DE JUGADORES NUEVOS
+
+Los jugadores nuevos deben recibir una protección temporal y limitada.
+
+Incluir:
+
+- Regiones iniciales adecuadas.
+- Tutorial.
+- Protección contra conquista temprana.
+- Recursos iniciales suficientes.
+- Contratos básicos con NPC.
+- Ayudas de supervivencia.
+- Objetivos de desarrollo.
+- Acceso a mercados esenciales.
+
+La protección debe reducirse según tiempo, progreso o acciones agresivas.
+
+No permitir utilizar cuentas protegidas para almacenar riquezas de potencias militares o realizar ataques indirectos.
+
+Permitir a jugadores veteranos apoyar principiantes mediante comercio, financiación y alianzas.
+
+La incorporación de nuevos jugadores a un mundo avanzado debe seguir siendo viable.
+
+---
+
+# 90. PROGRESIÓN Y ERAS
+
+Dividir el desarrollo en etapas orientativas.
+
+## Era I: Supervivencia
+
+Refugio, alimentación, agua y herramientas.
+
+## Era II: Asentamiento
+
+Primeras viviendas, agricultura, almacenes y trabajadores.
+
+## Era III: Comunidad
+
+Mercados locales, producción especializada y defensas básicas.
+
+## Era IV: Reino
+
+Gobierno, impuestos, provincias, ejército y diplomacia.
+
+## Era V: Potencia regional
+
+Industria, comercio internacional, administración avanzada y tecnología.
+
+## Era VI: Gran potencia
+
+Mercados internacionales, instituciones, banca, colonias y alianzas.
+
+## Era VII: Imperio
+
+Grandes infraestructuras, gobiernos complejos y participación en conflictos continentales.
+
+## Era VIII: Civilización legendaria
+
+Megaproyectos, instituciones avanzadas y desafíos cooperativos contra amenazas mundiales.
+
+Las eras no deben obligar a todos los jugadores a avanzar mediante el mismo camino.
+
+El progreso debe medirse de forma económica, tecnológica, demográfica, política, territorial y cultural.
+
+---
+
+# 91. OBJETIVOS Y CONDICIONES DE VICTORIA
+
+El juego debe poder funcionar como sandbox sin victoria obligatoria.
+
+Sin embargo, incluir objetivos y clasificaciones independientes.
+
+Clasificaciones:
+
+- Mayor economía.
+- Mayor población.
+- Mayor riqueza comercial.
+- Mayor producción industrial.
+- Mayor exportador.
+- Mayor centro financiero.
+- Mayor potencia militar.
+- Mayor territorio administrado.
+- Mejor nivel de vida.
+- Mayor innovación.
+- Mayor influencia diplomática.
+- Mayor desarrollo urbano.
+- Mayor contribución contra bosses.
+- Mayor prosperidad por habitante.
+
+Crear objetivos cooperativos y competitivos.
+
+No utilizar únicamente superficie territorial como medida de éxito.
+
+Una pequeña ciudad-Estado debe poder ocupar el primer puesto en economía, tecnología o calidad de vida.
+
+---
+
+# 92. TEMPORADAS Y PERSISTENCIA
+
+Permitir servidores permanentes y servidores estacionales.
+
+Las temporadas pueden introducir:
+
+- Nuevos continentes.
+- Nuevas instituciones.
+- Nuevos bosses.
+- Recursos adicionales.
+- Crisis mundiales.
+- Objetivos.
+- Clasificaciones.
+- Expediciones.
+
+Si existen reinicios estacionales, las reglas deben anunciarse claramente.
+
+Los servidores permanentes no deben reiniciarse obligatoriamente.
+
+Permitir conservar logros históricos, títulos, personalizaciones y registros de civilizaciones.
+
+No introducir ventajas competitivas acumulativas desproporcionadas entre temporadas.
+
+---
+
+# 93. PERSONALIZACIÓN
+
+Permitir personalizar:
+
+- Personaje.
+- Bandera.
+- Escudo.
+- Colores.
+- Nombre de ciudades.
+- Nombre de provincias.
+- Uniformes.
+- Arquitectura.
+- Estilo de edificios.
+- Monedas ficticias.
+- Nombres de empresas.
+- Emblemas militares.
+- Barcos.
+- Monumentos.
+
+Las personalizaciones deben mantener coherencia artística.
+
+Incluir diferentes estilos arquitectónicos originales adaptados a biomas y culturas ficticias.
+
+---
+
+# 94. SONIDO Y ATMÓSFERA
+
+Crear una experiencia sonora dinámica.
+
+Sonidos:
+
+- Bosques.
+- Ríos.
+- Viento.
+- Lluvia.
+- Herrerías.
+- Mercados.
+- Campanas.
+- Minas.
+- Construcción.
+- Puertos.
+- Animales.
+- Actividad urbana.
+- Batallas.
+- Murallas.
+- Tormentas.
+
+La música debe adaptarse al contexto.
+
+Exploración: música tranquila y misteriosa.
+
+Construcción: música ambiental.
+
+Comercio: música urbana.
+
+Guerra: música intensa.
+
+Bosses: identidad musical propia.
+
+Permitir ajustar independientemente música, ambiente, efectos y notificaciones.
+
+---
+
+# 95. ACCESIBILIDAD Y APRENDIZAJE
+
+El juego debe ser complejo, pero comprensible.
+
+Implementar:
+
+- Tutorial progresivo.
+- Enciclopedia interna.
+- Explicaciones de estadísticas.
+- Glosario económico.
+- Consejos contextuales.
+- Atajos configurables.
+- Escalado de interfaz.
+- Opciones para daltonismo.
+- Reducción de efectos visuales.
+- Filtros de información.
+- Automatización.
+- Modo de aprendizaje.
+- Pausa en servidores individuales cuando corresponda.
+
+Las mecánicas avanzadas deben desbloquearse o presentarse gradualmente.
+
+No mostrar cincuenta sistemas al jugador durante sus primeros minutos.
+
+El tutorial debe enseñar a sobrevivir, construir, producir, comerciar y administrar antes de introducir banca, política internacional y guerras complejas.
+
+---
+
+# 96. MONETIZACIÓN
+
+Evitar cualquier sistema pay-to-win.
+
+No vender:
+
+- Recursos.
+- Dinero virtual.
+- Ejércitos.
+- Tecnologías.
+- Territorios.
+- Ventajas productivas.
+- Reducción de tiempos competitivos.
+- Protección militar superior.
+
+Opciones aceptables:
+
+- Compra inicial del juego.
+- Expansiones.
+- Apariencias.
+- Decoraciones.
+- Banderas.
+- Estilos arquitectónicos cosméticos.
+- Servidores privados.
+- Personalización visual.
+
+La monetización no debe alterar la oferta y demanda de recursos ni la capacidad competitiva de los jugadores.
+
+---
+
+# 97. ESCENARIO COMPLETO DE JUGABILIDAD EMERGENTE
+
+Simular el siguiente escenario como prueba de integración de sistemas.
+
+Existen cuatro reinos de jugadores.
+
+Valdoria controla una región agrícola fértil.
+
+Ferrum controla grandes minas de hierro y carbón.
+
+Marentis controla puertos y rutas comerciales.
+
+Auroria dispone de universidades y un sistema financiero desarrollado.
+
+Ferrum exporta hierro barato a Marentis, que lo distribuye internacionalmente.
+
+Valdoria utiliza herramientas fabricadas con hierro de Ferrum para mejorar sus cosechas.
+
+Auroria concede préstamos a Valdoria para construir canales de riego.
+
+Ferrum aumenta los aranceles de exportación de hierro.
+
+El coste del metal aumenta en Marentis.
+
+Los comerciantes buscan nuevos proveedores.
+
+Las industrias de herramientas incrementan precios.
+
+Valdoria reduce temporalmente sus inversiones agrícolas.
+
+Auroria detecta que los proyectos financiados son menos rentables.
+
+Marentis establece un tratado con un reino NPC minero.
+
+Ferrum interpreta el acuerdo como una amenaza económica.
+
+Ferrum moviliza parte de su ejército.
+
+Los trabajadores mineros disminuyen.
+
+La producción de hierro cae.
+
+El precio internacional del acero aumenta.
+
+Ferrum importa más alimentos para mantener sus tropas.
+
+Valdoria obtiene mayores ingresos exportando trigo, pero sus habitantes comienzan a pagar más por productos básicos.
+
+Valdoria establece una cuota de exportación para garantizar reservas internas.
+
+Marentis responde aumentando sus importaciones marítimas.
+
+Auroria financia la construcción de nuevas minas en un territorio neutral.
+
+Mientras tanto, la Fortaleza de Hierro, un reino boss, comienza a expandirse cerca de las fronteras de Ferrum.
+
+Ferrum solicita ayuda militar.
+
+Los cuatro reinos negocian una coalición temporal.
+
+Valdoria aporta alimentos.
+
+Marentis transporta suministros.
+
+Auroria financia la campaña.
+
+Ferrum aporta tropas y equipamiento.
+
+La coalición vence al boss y negocia el reparto de sus minas y tecnologías.
+
+Después de la guerra, las decisiones sobre concesiones mineras, deuda y rutas comerciales determinan una nueva estructura económica continental.
+
+Toda esta historia debe poder surgir mediante sistemas interactivos y decisiones de jugadores, sin estar programada como una misión lineal obligatoria.
+
+---
+
+# 98. FASES DE DESARROLLO
+
+El proyecto es ambicioso y no debe implementarse completamente de una sola vez.
+
+Organizar el desarrollo en fases acumulativas.
+
+## Fase 0: Diseño y arquitectura
+
+Definir:
+
+- Motor.
+- Plataforma.
+- Lenguaje.
+- Estructura del proyecto.
+- Arquitectura cliente-servidor.
+- Entidades.
+- Sistema de guardado.
+- Convenciones.
+- Pruebas.
+- Objetivos de rendimiento.
+
+## Fase 1: Prototipo jugable
+
+Implementar:
+
+- Mapa procedural.
+- Movimiento.
+- Cámara.
+- Zoom.
+- Tiles.
+- Inventario.
+- Recolección.
+- Árboles.
+- Piedra.
+- Hierro.
+- Alimentos.
+- Construcción.
+- Parcelas.
+- Centro de asentamiento.
+- Guardado.
+
+Objetivo: un jugador puede explorar, recolectar, sobrevivir y construir una aldea.
+
+## Fase 2: Simulación económica local
+
+Implementar:
+
+- Trabajadores.
+- Población agregada.
+- Consumo.
+- Almacenes.
+- Producción.
+- Recetas.
+- Edificios industriales.
+- Salarios.
+- Mercado local.
+- Precios.
+- Hacienda pública.
+
+Objetivo: una ciudad puede producir, consumir y comerciar mediante recursos reales.
+
+## Fase 3: Territorio y administración
+
+Implementar:
+
+- Provincias.
+- Expansión.
+- Control.
+- Capital.
+- Proximidad.
+- Caminos.
+- Administración.
+- Impuestos.
+- Integración.
+
+Objetivo: la expansión territorial genera costes y beneficios diferenciados.
+
+## Fase 4: Multijugador básico
+
+Implementar:
+
+- Servidor autoritativo.
+- Autenticación.
+- Persistencia.
+- Múltiples reinos.
+- Movimiento sincronizado.
+- Propiedad.
+- Comercio.
+- Contratos.
+- Permisos.
+- Transacciones seguras.
+
+Objetivo: varios jugadores construyen y comercian en un mismo mundo.
+
+El diseño de red debe contemplarse desde las primeras fases, aunque el multijugador completo se implemente aquí.
+
+## Fase 5: Mercados y logística
+
+Implementar:
+
+- Mercados regionales.
+- Órdenes.
+- Transporte.
+- Caravanas.
+- Rutas comerciales.
+- Acceso comercial.
+- Aduanas.
+- Aranceles.
+- Contratos recurrentes.
+
+Objetivo: economía regional integrada y diferencias reales de precios.
+
+## Fase 6: Política y diplomacia
+
+Implementar:
+
+- Alianzas.
+- Tratados.
+- Relaciones.
+- Estamentos.
+- Leyes.
+- Gobiernos.
+- Estabilidad.
+- Migración.
+- Instituciones.
+
+Objetivo: los reinos desarrollan estructuras políticas y relaciones internacionales.
+
+## Fase 7: Guerra
+
+Implementar:
+
+- Reclutamiento.
+- Ejércitos.
+- Equipamiento.
+- Combate.
+- Fortificaciones.
+- Asedios.
+- Suministros.
+- Ocupación.
+- Tratados de paz.
+- Protección offline.
+
+Objetivo: guerras estratégicas con consecuencias económicas.
+
+## Fase 8: NPC y bosses
+
+Implementar:
+
+- IA económica.
+- IA territorial.
+- IA militar.
+- Diplomacia NPC.
+- Reinos boss.
+- Eventos mundiales.
+- Recompensas cooperativas.
+
+Objetivo: un mundo dinámico que no dependa exclusivamente de jugadores humanos.
+
+## Fase 9: Economía avanzada
+
+Implementar:
+
+- Empresas.
+- Banca.
+- Préstamos.
+- Seguros.
+- Deuda.
+- Concesiones.
+- Mercados financieros.
+- Monedas opcionales.
+- Megaproyectos.
+
+## Fase 10: Optimización y lanzamiento
+
+Implementar:
+
+- Pruebas de carga.
+- Seguridad.
+- Moderación.
+- Balance.
+- Tutoriales.
+- Accesibilidad.
+- Optimización.
+- Herramientas administrativas.
+- Contenido artístico definitivo.
+
+---
+
+# 99. REQUISITOS DE LA PRIMERA VERSIÓN FUNCIONAL
+
+Si se solicita comenzar a programar el videojuego, no intentar simular todas las mecánicas mediante interfaces vacías.
+
+Priorizar una versión reducida pero realmente funcional.
+
+La primera versión debe incluir:
+
+- Mapa procedural explorable.
+- Personaje controlable.
+- Cámara con zoom.
+- Territorio inicial.
+- Selección de parcelas.
+- Recolección de recursos.
+- Inventario persistente.
+- Construcción real.
+- Al menos ocho recursos.
+- Al menos doce edificios.
+- Trabajadores básicos.
+- Necesidad de alimentos.
+- Almacenes.
+- Cadenas productivas.
+- Mercado básico.
+- Compra y venta.
+- Impuestos.
+- Expansión territorial.
+- Un reino NPC sencillo.
+- Guardado y carga.
+
+Cada botón debe tener una función real o aparecer claramente identificado como contenido futuro.
+
+No utilizar estadísticas falsas que cambien aleatoriamente para aparentar una economía funcional.
+
+No utilizar datos simulados de mercado como si fueran transacciones reales.
+
+Los recursos deben aumentar o disminuir únicamente por acciones válidas.
+
+Debe ser posible jugar, comprobar los sistemas y continuar después de reiniciar.
+
+---
+
+# 100. PRUEBAS DE ACEPTACIÓN
+
+Verificar como mínimo:
+
+1. El jugador puede recolectar madera y almacenarla.
+2. Construir una casa consume materiales.
+3. Una casa aumenta la capacidad residencial.
+4. La población consume alimentos.
+5. Una granja produce alimentos utilizando trabajadores.
+6. Un aserradero transforma madera en tablones.
+7. Una mina extrae mineral de reservas finitas.
+8. Una fundición consume mineral y combustible.
+9. Un edificio sin insumos deja de producir.
+10. Un almacén lleno limita la producción.
+11. Una compra transfiere dinero y mercancías correctamente.
+12. Una venta no puede duplicar recursos.
+13. Los impuestos ingresan dinero en la hacienda.
+14. Las carreteras mejoran el acceso y el transporte.
+15. Las provincias alejadas presentan mayores costes administrativos.
+16. La conquista genera ocupación antes de integración.
+17. Las políticas fiscales modifican resultados económicos.
+18. Las caravanas transportan mercancías entre ubicaciones.
+19. Los edificios y recursos persisten al reiniciar.
+20. Los NPC pueden desarrollar su economía.
+21. Los jugadores no pueden modificar directamente saldos desde el cliente.
+22. Una acción repetida por error de red no duplica sus efectos.
+23. La movilización militar reduce la disponibilidad laboral.
+24. Las pérdidas militares afectan a población y recursos.
+25. Una escasez comercial repercute en las cadenas dependientes.
+
+Agregar pruebas específicas para cada nuevo sistema.
+
+---
+
+# 101. INSTRUCCIONES FINALES PARA EL DESARROLLO
+
+Mantener este documento como referencia de visión general.
+
+Antes de implementar cada módulo:
+
+1. Definir sus entradas y salidas.
+2. Identificar dependencias.
+3. Diseñar entidades y reglas.
+4. Establecer invariantes.
+5. Crear pruebas.
+6. Implementar la funcionalidad mínima.
+7. Integrarla con sistemas existentes.
+8. Medir rendimiento.
+9. Documentar decisiones.
+10. Corregir errores antes de ampliar complejidad.
+
+No sustituir sistemas por pantallas decorativas.
+
+No implementar cientos de edificios diferentes si todos utilizan código duplicado. Crear definiciones reutilizables y configurables.
+
+No introducir dependencias innecesarias entre interfaz y simulación.
+
+No eliminar características existentes sin justificarlo.
+
+No utilizar recursos infinitos, dinero gratuito o estadísticas inventadas como solución permanente a problemas económicos.
+
+Todos los valores de equilibrio deben ser configurables.
+
+Separar claramente características implementadas, prototipos, sistemas pendientes y propuestas futuras.
+
+El objetivo final es construir uno de los mundos de estrategia, supervivencia y simulación económica multijugador más profundos posibles, en el que la historia de cada civilización surja de sus decisiones.
+
+El jugador debe poder comenzar cortando árboles y construyendo una cabaña, pasar a gestionar una aldea, industrializar una ciudad, administrar un reino, controlar mercados internacionales, financiar otras civilizaciones, negociar tratados, conquistar provincias y enfrentarse a amenazas continentales.
+
+La experiencia debe transmitir que cada árbol, mina, trabajador, moneda, carretera, barco, edificio, impuesto, tratado y ejército forma parte de un mismo mundo interconectado.
+
+No desarrollar simplemente un juego de supervivencia con elementos de estrategia.
+
+No desarrollar simplemente un juego de estrategia con construcción superficial.
+
+Desarrollar una civilización viva, físicamente construida por jugadores, cuya economía, política y evolución territorial emerjan de una simulación coherente.
+
+El mundo no debe girar alrededor de un único protagonista.
+
+Cada jugador debe ser un actor dentro de una historia compartida, capaz de cambiar el destino económico, político y militar del continente.
