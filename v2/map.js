@@ -1,7 +1,7 @@
 // The painter works in integral sprite pixels. The world and picking share the
 // axial transform with the simulation; only the canvas camera changes with zoom.
-import {HEX_SIZE as R, axialToWorld, worldToAxial} from './hex.mjs';
-import {size, nodesFor} from './world.mjs';
+import {HEX_SIZE as R, axialToWorld, worldToAxial} from './hex.js';
+import {size, nodesFor} from './world.js';
 
 const sprites=new Map(), terrains=new Map();
 const colors={pradera:'#a8af68',bosque:'#718d58',agua:'#57919b',sierra:'#969580',ribera:'#c6b77c'};
