@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as hex from '../docs/v2.1/hex.js';
-import {act,advance,center,create,housing,id,indexAt,move,nodesFor,upgrade} from '../docs/v2.1/world.js';
+import * as hex from '../docs/v2.2/hex.js';
+import {act,advance,center,create,housing,id,indexAt,move,nodesFor,upgrade} from '../docs/v2.2/world.js';
 
 test('axial, cúbica, selección y chunks, con coordenadas negativas',()=>{
   for(let q=-9;q<10;q++)for(let r=-9;r<10;r++){

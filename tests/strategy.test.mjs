@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {create,id} from '../docs/v2.1/world.js';
-import {initStrategy,strategyAct,strategyDay,realmInfo,marketPrice} from '../docs/v2.1/strategy.js';
+import {create,id} from '../docs/v2.2/world.js';
+import {initStrategy,strategyAct,strategyDay,realmInfo,marketPrice} from '../docs/v2.2/strategy.js';
 
 test('un pacto transfiere oro una sola vez y elimina el arancel',()=>{
   const s=create(4), before=s.gold+s.npcGold;

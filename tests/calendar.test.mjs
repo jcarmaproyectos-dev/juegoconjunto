@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {act, advance, center, create} from '../docs/v2.1/world.js';
-import {seasonFor} from '../docs/v2.1/calendar.js';
+import {act, advance, center, create} from '../docs/v2.2/world.js';
+import {seasonFor} from '../docs/v2.2/calendar.js';
 
 test('el calendario avanza por jornadas y vuelve a primavera', () => {
   assert.equal(seasonFor(8).name, 'Primavera');

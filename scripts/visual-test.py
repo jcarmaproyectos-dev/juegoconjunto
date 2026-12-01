@@ -54,7 +54,7 @@ def run(folder):
         context.route("**/*", intercept)
         try:
             page.goto(origin + "/juegoconjunto/")
-            assert page.locator("body").evaluate("(body) => getComputedStyle(body).backgroundImage").find("/v2.1/assets/bruma.png") >= 0
+            assert page.locator("body").evaluate("(body) => getComputedStyle(body).backgroundImage").find("/v2.2/assets/bruma.png") >= 0
             exercise(page, context, folder)
             check_legacy(page)
             page.set_viewport_size({"width": 390, "height": 844})
@@ -92,10 +92,32 @@ def exercise(page, context, folder):
     expect(page.locator("#mini")).to_be_visible()
     screenshot(page, folder, "mundo")
     page.keyboard.press("b")
+    expect(page.get_by_role("img", name="Vista previa de Cabaña")).to_be_visible()
+    expect(page.get_by_text("Madera 10 / 4", exact=True)).to_be_visible()
+    info = page.locator("#drawer").get_by_role("button", name="Información", exact=True)
+    info.click()
+    expect(info).to_have_attribute("aria-expanded", "true")
+    expect(page.locator("#panel-ayuda")).to_contain_text("materiales")
+    info.click()
     page.get_by_role("button", name="Colocar Cabaña", exact=True).click()
     page.mouse.click(720, 450)
     expect(page.locator("#notice")).to_contain_text("Cabaña en servicio")
     screenshot(page, folder, "construccion")
+    page.get_by_label("Edificio").select_option("well")
+    expect(page.get_by_role("img", name="Vista previa de Pozo")).to_be_visible()
+    expect(page.get_by_text("Piedra 6 / 4", exact=True)).to_be_visible()
+    page.mouse.click(778, 450)
+    expect(page.locator("#notice")).to_contain_text("Pozo en servicio")
+    page.locator("#closeDrawer").click()
+    for label in ("Salud", "Comida", "Agua", "Energía"):
+        expect(page.get_by_role("progressbar", name=label, exact=True)).to_be_visible()
+    page.keyboard.press("c")
+    expect(page.get_by_role("progressbar", name="Comida")).to_have_attribute("value", "100")
+    page.keyboard.press("v")
+    expect(page.get_by_role("progressbar", name="Agua")).to_have_attribute("value", "100")
+    page.keyboard.press("x")
+    expect(page.locator("#day-turn")).to_contain_text("Jornada 2")
+    expect(page.locator("#phase")).to_have_text("Amanecer")
     page.keyboard.press("m")
     screenshot(page, folder, "atlas")
     page.locator("#pause").click()
@@ -128,7 +150,7 @@ def exercise(page, context, folder):
 
 def check_saves(page):
     result = page.evaluate("""async () => {
-      const saves = await import('./v2.1/saves.js');
+      const saves = await import('./v2.2/saves.js');
       const slots = await saves.listSaves();
       if (!slots.length) throw Error('No se ha guardado la partida');
       const {id, name} = slots[0];
@@ -153,8 +175,8 @@ def check_saves(page):
 
 def check_legacy(page):
     migrated = page.evaluate("""async () => {
-      const {create} = await import('./v2.1/world.js');
-      const {loadSave} = await import('./v2.1/saves.js');
+      const {create} = await import('./v2.2/world.js');
+      const {loadSave} = await import('./v2.2/saves.js');
       const legacy = create(87);
       delete legacy.version;
       delete legacy.player;
@@ -166,7 +188,7 @@ def check_legacy(page):
       legacy.cells.forEach(cell => delete cell.structures);
       localStorage.setItem('kingdoms-of-ash-v1', JSON.stringify(legacy));
       // A fresh module instance runs the one-time migration again.
-      const fresh = await import('./v2.1/saves.js?check=migration');
+      const fresh = await import('./v2.2/saves.js?check=migration');
       await fresh.listSaves();
       const world = await loadSave('legacy');
       return world?.version === 2 && world.stock.grain === 0 &&

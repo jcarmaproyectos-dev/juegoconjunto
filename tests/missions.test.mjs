@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {act,advance,center,create,id,move} from '../docs/v2.1/world.js';
-import {captureMissionAction,missionStatus,setMissionHints,updateMissions,updateWalkingMission} from '../docs/v2.1/missions.js';
+import {act,advance,center,create,id,move} from '../docs/v2.2/world.js';
+import {captureMissionAction,missionStatus,setMissionHints,updateMissions,updateWalkingMission} from '../docs/v2.2/missions.js';
 
 function observe(world, action, key, target=world.pos) {
   const before=captureMissionAction(world,action,key);
@@ -52,6 +52,44 @@ test('Saves without a journal are credited for verifiable earlier work',()=>{
   world.pos=id(17,19);
   Object.assign(world.player,center(world.pos));
   act(world,id(16,19),'claim');
-  assert.deepEqual(updateMissions(world).map(mission=>mission.id),['walk','house','claim','pact']);
+  assert.deepEqual(updateMissions(world).map(mission=>mission.id),['walk','house','claim','pact','fortress-frontier']);
   assert.deepEqual(updateMissions(world),[]);
+});
+
+test('La conquista distingue frontera, leva, rendición y dos jornadas de ocupación',()=>{
+  const world=create(12);
+  const fortress=id(15,19);
+  world.pos=id(17,19);
+  Object.assign(world.player,center(world.pos));
+  assert.deepEqual(observe(world,'siege',undefined,fortress),['walk']);
+  assert.deepEqual(observe(world,'claim',undefined,id(16,19)),['claim','fortress-frontier']);
+  world.pos=id(16,19);
+  Object.assign(world.player,center(world.pos));
+  assert.deepEqual(observe(world,'siege',undefined,fortress),[]);
+  world.stock.tools=2;
+  world.stock.food=20;
+  world.pop=3;
+  assert.deepEqual(observe(world,'levy'),[]);
+  assert.deepEqual(observe(world,'levy'),['militia']);
+  assert.deepEqual(observe(world,'siege',undefined,fortress),['siege']);
+  assert.equal(world.cells[fortress].owned,false);
+  assert.deepEqual(observe(world,'advance'),[]);
+  assert.equal(world.cells[fortress].owned,false);
+  assert.deepEqual(observe(world,'advance'),['integration']);
+  assert.equal(world.cells[fortress].owned,true);
+});
+
+test('Supervivencia y logística requieren efectos reales de cada acción',()=>{
+  const world=create(12);
+  assert.deepEqual(observe(world,'eat'),['eat']);
+  assert.deepEqual(observe(world,'drink'),[]);
+  assert.deepEqual(observe(world,'build','well'),[]);
+  assert.deepEqual(observe(world,'drink'),['drink']);
+  assert.deepEqual(observe(world,'rest'),['rest']);
+  assert.deepEqual(observe(world,'dispatch','ore'),[]);
+  assert.deepEqual(observe(world,'dispatch','wood'),['caravan']);
+  const delivered=[];
+  for(let day=0;day<25 && world.strategy.caravan;day++) delivered.push(...observe(world,'advance'));
+  assert.deepEqual(delivered,['delivery']);
+  assert.equal(world.strategy.caravan,undefined);
 });
