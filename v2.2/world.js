@@ -6,8 +6,8 @@ export const names = {wood:'Madera', stone:'Piedra', food:'Víveres', ore:'Miner
 export const prices = {wood:2, stone:3, food:2, ore:4, boards:5, coal:5, iron:12, tools:20,grain:2,flour:4};
 export const buildings = {
   hall:['Concejo', {boards:3, stone:4}, 'Recauda el tributo de las familias.'],
-  house:['Cabaña',{wood:4,stone:2},'Aloja a dos nuevos trabajadores.'],
-  farm:['Granja',{wood:4,stone:1},'Cosecha entre 2 y 6 víveres por jornada según la estación.',{}, {food:4}],
+  house:['Cabaña',{wood:4,stone:2},'Añade dos plazas residenciales. La población crece si sobran víveres.'],
+  farm:['Granja',{wood:4,stone:1},'Un trabajador cosecha entre 2 y 6 víveres por jornada según la estación.',{}, {food:4}],
   store:['Almacén',{wood:6,stone:3},'Amplía el almacén en 40 unidades.'],
   saw:['Aserradero',{wood:5,stone:2},'Convierte 2 maderas en 2 tablones.',{wood:2},{boards:2}],
   mine:['Mina',{wood:4,stone:3},'Extrae 2 minerales de una sierra.',{}, {ore:2},'sierra'],
@@ -106,17 +106,50 @@ export function act(s,i,action,key,point){
   c.build??=key;
   return b[0]+' en servicio.';
 }
-export function advance(s){
-  let workers=Math.max(0,s.pop-soldiers(s)),working=0;
-  const season = seasonFor(s.day);
-  for(const c of s.cells)for(const site of structures(c)){
-    const b=buildings[site.key]; if(!workers||!b?.[4])continue;
-    const output = site.key==='farm' ? {food:season.farm} : site.key==='field' ? {grain:season.field} : b[4];
-    const yieldSize = total(output);
-    if(!canPay(s.stock,b[3])||total(s.stock)-total(b[3])+yieldSize>capacity(s)||(b[5]&&c.reserve<yieldSize))continue;
-    change(s.stock,b[3],-1);change(s.stock,output,1);
-    if(b[5])c.reserve-=yieldSize;workers--;working++;
+function planProduction(s){
+  const military=Math.max(0,soldiers(s));
+  const civilian=Math.max(0,s.pop-military);
+  const season=seasonFor(s.day),limit=capacity(s);
+  const stock={...s.stock},reserves=new Map(),jobs=[];
+  let used=total(stock),working=0;
+  s.cells.forEach((cell,cellIndex)=>{
+    if(!cell.owned||cell.terrain==='agua')return;
+    structures(cell).forEach((site,structureIndex)=>{
+      const recipe=buildings[site.key];
+      if(!recipe?.[4])return;
+      const location=Number.isFinite(site.x)?site:center(cellIndex);
+      const job={cellIndex,structureIndex,key:site.key,x:location.x,y:location.y,assigned:false,active:false};
+      jobs.push(job);
+      if(working>=civilian)return;
+      const inputs=recipe[3];
+      const output=site.key==='farm'?{food:season.farm}:site.key==='field'?{grain:season.field}:recipe[4];
+      const yieldSize=total(output),nextUsed=used-total(inputs)+yieldSize;
+      const reserve=reserves.get(cellIndex)??cell.reserve;
+      if(!canPay(stock,inputs)||nextUsed>limit||(recipe[5]&&reserve<yieldSize))return;
+      change(stock,inputs,-1);
+      change(stock,output,1);
+      used=nextUsed;
+      if(recipe[5])reserves.set(cellIndex,reserve-yieldSize);
+      job.assigned=true;
+      job.active=true;
+      working++;
+    });
+  });
+  // A blocked workplace can retain a worker when all runnable workplaces are staffed.
+  let occupied=working;
+  for(const job of jobs){
+    if(occupied>=civilian)break;
+    if(!job.assigned){job.assigned=true;occupied++;}
   }
+  return {summary:{civilian,military,available:civilian-occupied,occupied,vacant:jobs.length-occupied,jobs},stock,reserves,working};
+}
+
+export function workforce(s){return planProduction(s).summary;}
+
+export function advance(s){
+  const {stock,reserves,working}=planProduction(s);
+  Object.assign(s.stock,stock);
+  for(const [cellIndex,reserve] of reserves)s.cells[cellIndex].reserve=reserve;
   const hungry=s.stock.food<s.pop;s.stock.food=Math.max(0,s.stock.food-s.pop);
   if(hungry)s.pop=Math.max(1,s.pop-1);
   else if(s.stock.food>=4&&s.pop<housing(s))s.pop++;

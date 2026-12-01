@@ -1,5 +1,5 @@
 import {findHexPath} from './hex.js';
-import {axial, buildings, center, id, indexAt, size} from './world.js';
+import {axial, center, id, indexAt, size, workforce} from './world.js';
 import {soldiers} from './strategy.js';
 
 const capital = id(19, 19);
@@ -17,16 +17,16 @@ const civilianColors = ['#7d9370', '#9d7663', '#727fab', '#9b8a52'];
 
 function settlementSites(state) {
   const houses = [];
-  const jobs = [];
+  const land = [];
   state.cells.forEach((cell, cellIndex) => {
     if (!cell.owned || cell.terrain === 'agua') return;
+    land.push(cellIndex);
     for (const site of cell.structures || []) {
-      const entry = {cellIndex, x: site.x, y: site.y, key: site.key};
-      if (site.key === 'house') houses.push(entry);
-      else if (buildings[site.key]?.[4]) jobs.push(entry);
+      if (site.key === 'house') houses.push({cellIndex, x: site.x, y: site.y});
     }
   });
-  return {houses, jobs};
+  const jobs = workforce(state).jobs.filter(job => job.assigned);
+  return {houses, jobs, land};
 }
 
 function door(site, offset = 0) {
@@ -67,7 +67,10 @@ function makeSchedule(waypoints, speed, working) {
 
 function makePopulation(state, {houses, jobs}) {
   const count = Math.min(maximumSprites, Math.max(0, Math.floor(state.pop)));
-  const military = Math.min(count, Math.max(0, soldiers(state)));
+  const totalMilitary = Math.max(0, soldiers(state));
+  const military = state.pop <= maximumSprites
+    ? totalMilitary
+    : Math.min(count - 1, totalMilitary && Math.max(1, Math.round(count * totalMilitary / state.pop)));
   const camp = center(capital);
   return Array.from({length: count}, (_, i) => {
     const isGuard = i < military;
@@ -87,12 +90,16 @@ function makePopulation(state, {houses, jobs}) {
     const stroll = indexAt(nearby.x, nearby.y) === startCell && nearbyCell.terrain !== 'agua'
       ? nearby : center(startCell);
     const path = job && startCell !== job.cellIndex ? routeBetween(state, startCell, job.cellIndex) : [];
-    const working = Boolean(job && (startCell === job.cellIndex || path.length));
-    const waypoints = working ? [start, ...path, door(job)] : [start, stroll];
-    const role = isGuard ? 'guard' : working ? job.key : 'civilian';
+    const waypoints = !job ? [start, stroll]
+      : startCell === job.cellIndex || path.length ? [start, ...path, door(job)]
+        : [center(job.cellIndex), door(job)];
+    const role = isGuard ? 'guard' : job?.key ?? 'civilian';
     const color = colors[role] ?? civilianColors[i % civilianColors.length];
     const phase = i * 1397 + (state.seed >>> 0) % 2800;
-    return {id: i, role, color, phase, ...makeSchedule(waypoints, 42 + (i % 5) * 5, working)};
+    return {
+      id: i, role, color, phase, jobCellIndex: job?.cellIndex, jobStructureIndex: job?.structureIndex,
+      ...makeSchedule(waypoints, 42 + (i % 5) * 5, job?.active),
+    };
   });
 }
 
@@ -108,12 +115,12 @@ export function populationAt(state, time) {
     }
     cached.checkAt = time + 500;
   }
-  return cached.plans.map(({id, role, color, phase, legs, duration}) => {
+  return cached.plans.map(({id, role, color, phase, legs, duration, jobCellIndex, jobStructureIndex}) => {
     const elapsed = ((time + phase) % duration + duration) % duration;
     const leg = legs.find(segment => elapsed < segment.ends);
     const t = 1 - (leg.ends - elapsed) / leg.duration;
     return {
-      id, role, color,
+      id, role, color, jobCellIndex, jobStructureIndex,
       activity: leg.activity,
       time: time + phase,
       facing: leg.to.x < leg.from.x ? -1 : 1,
