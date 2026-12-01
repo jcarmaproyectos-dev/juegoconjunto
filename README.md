@@ -1,4 +1,4 @@
-# Kingdoms of Ash · V2
+# Kingdoms of Ash · V2.1
 
 Prototipo jugable de supervivencia y estrategia medieval. Explora con el personaje, recoge recursos a corta distancia, construye una aldea y gestiona su economía y su territorio.
 
@@ -21,11 +21,14 @@ Prototipo jugable de supervivencia y estrategia medieval. Explora con el persona
 - **E** recolecta el recurso más próximo del hexágono actual. El clic derecho selecciona un recurso cercano. Un clic normal inspecciona un hexágono.
 - **B, I, M** abren construcción, inventario y mapa estratégico. **1–6** abren los paneles del HUD. Elige un edificio, activa su colocación y haz clic en suelo propio. **R** gira la construcción.
 - La rueda y los botones **+ / −** cambian el zoom. **Esc** cierra el panel o abre la pausa.
-- Avanza jornadas en Reino para activar cadenas productivas, consumo, tributos y caravanas.
+- Avanza jornadas en Reino para activar cadenas productivas, consumo, tributos y caravanas. Las estaciones duran ocho jornadas y cambian la producción agrícola. La granja cosecha de 2 a 6 víveres y el trigal cosecha de 1 a 5 granos.
+- **J** abre el diario de la partida local. La guía registra objetivos como desplazarse, recoger madera y piedra, construir o comerciar. Puedes cumplirlos en cualquier orden y pausar o reanudar las sugerencias.
 
 ## Arquitectura y guardados
 
-`docs/v2/hex.js` convierte coordenadas axiales y cúbicas y calcula vecinos, rutas y fronteras. El mundo inicial tiene 40 × 40 hexágonos y cada celda puede contener edificios en coordenadas continuas. El Canvas 2D de `docs/v2/map.js` dibuja terreno, sprites originales, cámara, minimapa y vista estratégica. `docs/v2/world.js` y `docs/v2/strategy.js` contienen las reglas compartidas por el navegador y el servidor.
+`docs/v2.1/hex.js` convierte coordenadas axiales y cúbicas y calcula vecinos, rutas y fronteras. El mundo inicial tiene 40 × 40 hexágonos y cada celda puede contener edificios en coordenadas continuas. El Canvas 2D de `docs/v2.1/map.js` dibuja terreno, sprites originales, cámara, minimapa y vista estratégica. `docs/v2.1/world.js` y `docs/v2.1/strategy.js` contienen las reglas compartidas por el navegador y el servidor.
+
+Los habitantes recorren rutas entre el campamento, casas y edificios de producción. Las patrullas reflejan la leva. El mapa representa hasta 48 habitantes y calcula sus recorridos para la vista, mientras que la producción sigue resolviéndose al avanzar la jornada.
 
 El modo local ejecuta la simulación en el navegador. Usa IndexedDB para guardar ranuras y copias anteriores, con importación y exportación JSON. En el mismo origen, la partida V1 se incorpora como una ranura y conserva su copia de origen. Para trasladar una partida V2 a otra URL, expórtala e impórtala en el navegador de destino.
 

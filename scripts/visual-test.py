@@ -54,7 +54,7 @@ def run(folder):
         context.route("**/*", intercept)
         try:
             page.goto(origin + "/juegoconjunto/")
-            assert page.locator("body").evaluate("(body) => getComputedStyle(body).backgroundImage").find("/v2/assets/bruma.png") >= 0
+            assert page.locator("body").evaluate("(body) => getComputedStyle(body).backgroundImage").find("/v2.1/assets/bruma.png") >= 0
             exercise(page, context, folder)
             check_legacy(page)
             page.set_viewport_size({"width": 390, "height": 844})
@@ -104,11 +104,31 @@ def exercise(page, context, folder):
     page.reload()
     page.locator("#continue").click()
     expect(page.locator("#realm")).to_contain_text("Marca de Bruma")
+    page.locator("#missionButton").click()
+    current = page.locator("#panel .mission-current .mission-title")
+    expect(current).to_have_text("El primer paso")
+    page.keyboard.down("a")
+    try:
+        expect(current).to_have_text("Leña de Bruma")
+    finally:
+        page.keyboard.up("a")
+    screenshot(page, folder, "diario")
+    page.get_by_role("button", name="Pausar guía", exact=True).click()
+    expect(page.get_by_role("button", name="Reanudar guía", exact=True)).to_be_visible()
+    page.locator("#pause").click()
+    page.get_by_role("button", name="Guardar partida").click()
+    expect(page.locator("#dialog")).to_contain_text("Partida guardada")
+    page.reload()
+    page.locator("#continue").click()
+    page.locator("#missionButton").click()
+    expect(page.get_by_role("button", name="Reanudar guía", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Reanudar guía", exact=True).click()
+    expect(current).to_have_text("Leña de Bruma")
 
 
 def check_saves(page):
     result = page.evaluate("""async () => {
-      const saves = await import('./v2/saves.js');
+      const saves = await import('./v2.1/saves.js');
       const slots = await saves.listSaves();
       if (!slots.length) throw Error('No se ha guardado la partida');
       const {id, name} = slots[0];
@@ -133,8 +153,8 @@ def check_saves(page):
 
 def check_legacy(page):
     migrated = page.evaluate("""async () => {
-      const {create} = await import('./v2/world.js');
-      const {loadSave} = await import('./v2/saves.js');
+      const {create} = await import('./v2.1/world.js');
+      const {loadSave} = await import('./v2.1/saves.js');
       const legacy = create(87);
       delete legacy.version;
       delete legacy.player;
@@ -146,7 +166,7 @@ def check_legacy(page):
       legacy.cells.forEach(cell => delete cell.structures);
       localStorage.setItem('kingdoms-of-ash-v1', JSON.stringify(legacy));
       // A fresh module instance runs the one-time migration again.
-      const fresh = await import('./v2/saves.js?check=migration');
+      const fresh = await import('./v2.1/saves.js?check=migration');
       await fresh.listSaves();
       const world = await loadSave('legacy');
       return world?.version === 2 && world.stock.grain === 0 &&
