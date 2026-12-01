@@ -1,4 +1,5 @@
 import {HEX_SIZE,axialToWorld,worldToAxial,getHexDistance,getHexNeighbors} from './hex.js';
+import {seasonFor} from './calendar.js';
 import {strategyAct,strategyDay,marketPrice,soldiers,initStrategy} from './strategy.js';
 
 export const names = {wood:'Madera', stone:'Piedra', food:'Víveres', ore:'Mineral', boards:'Tablones', coal:'Carbón', iron:'Hierro', tools:'Herramientas',grain:'Grano',flour:'Harina'};
@@ -6,7 +7,7 @@ export const prices = {wood:2, stone:3, food:2, ore:4, boards:5, coal:5, iron:12
 export const buildings = {
   hall:['Concejo', {boards:3, stone:4}, 'Recauda el tributo de las familias.'],
   house:['Cabaña',{wood:4,stone:2},'Aloja a dos nuevos trabajadores.'],
-  farm:['Granja',{wood:4,stone:1},'Cosecha 4 víveres por jornada.',{}, {food:4}],
+  farm:['Granja',{wood:4,stone:1},'Cosecha entre 2 y 6 víveres por jornada según la estación.',{}, {food:4}],
   store:['Almacén',{wood:6,stone:3},'Amplía el almacén en 40 unidades.'],
   saw:['Aserradero',{wood:5,stone:2},'Convierte 2 maderas en 2 tablones.',{wood:2},{boards:2}],
   mine:['Mina',{wood:4,stone:3},'Extrae 2 minerales de una sierra.',{}, {ore:2},'sierra'],
@@ -19,7 +20,7 @@ export const buildings = {
   granary:['Granero',{boards:2,stone:2},'Amplía las reservas en 24 unidades.'],
   mill:['Molino',{wood:6,stone:3},'Muele 3 granos para obtener 2 harinas.',{grain:3},{flour:2}],
   bakery:['Panadería',{stone:4,boards:2},'Hornea 6 víveres con 2 harinas y 1 leña.',{flour:2,wood:1},{food:6}],
-  field:['Trigal',{wood:2,stone:1},'Cosecha 3 unidades de grano.',{},{grain:3}],
+  field:['Trigal',{wood:2,stone:1},'Cosecha entre 1 y 5 unidades de grano según la estación.',{},{grain:3}],
   coalpit:['Mina de carbón',{wood:5,stone:2},'Extrae 2 carbones de una sierra.',{},{coal:2},'sierra'],
   fish:['Pesquería',{wood:4,stone:2},'Pesca 3 víveres en la ribera.',{},{food:3},'ribera']
 };
@@ -107,11 +108,14 @@ export function act(s,i,action,key,point){
 }
 export function advance(s){
   let workers=Math.max(0,s.pop-soldiers(s)),working=0;
+  const season = seasonFor(s.day);
   for(const c of s.cells)for(const site of structures(c)){
     const b=buildings[site.key]; if(!workers||!b?.[4])continue;
-    if(!canPay(s.stock,b[3])||total(s.stock)-total(b[3])+total(b[4])>capacity(s)||(b[5]&&c.reserve<total(b[4])))continue;
-    change(s.stock,b[3],-1);change(s.stock,b[4],1);
-    if(b[5])c.reserve-=total(b[4]);workers--;working++;
+    const output = site.key==='farm' ? {food:season.farm} : site.key==='field' ? {grain:season.field} : b[4];
+    const yieldSize = total(output);
+    if(!canPay(s.stock,b[3])||total(s.stock)-total(b[3])+yieldSize>capacity(s)||(b[5]&&c.reserve<yieldSize))continue;
+    change(s.stock,b[3],-1);change(s.stock,output,1);
+    if(b[5])c.reserve-=yieldSize;workers--;working++;
   }
   const hungry=s.stock.food<s.pop;s.stock.food=Math.max(0,s.stock.food-s.pop);
   if(hungry)s.pop=Math.max(1,s.pop-1);
@@ -128,7 +132,9 @@ export function advance(s){
     s.stock.food=Math.floor(s.stock.food*.8);
   }
   s.day++;
-  return (hungry?'Escasez de víveres. ':'')+working+' trabajadores produjeron esta jornada.';
+  const next = seasonFor(s.day);
+  const transition = next.day===1 ? ' Comienza '+next.name.toLowerCase()+'. Granja: '+next.farm+' víveres por jornada.' : '';
+  return (hungry?'Escasez de víveres. ':'')+working+' trabajadores produjeron esta jornada.'+transition;
 }
 
 export function upgrade(s){

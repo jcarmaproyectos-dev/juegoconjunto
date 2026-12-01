@@ -3,6 +3,8 @@ import {draw,drawMinimap} from './map.js';
 import {listSaves,loadSave,saveGame,deleteSave,exportSave,importSave,renameSave,restoreBackup} from './saves.js';
 import {connectOnline} from './net.js';
 import {realmInfo,marketPrice} from './strategy.js';
+import {captureMissionAction,missionStatus,setMissionHints,updateMissions,updateWalkingMission} from './missions.js';
+import {seasonFor} from './calendar.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('map'),dialog=$('dialog'),keys=new Set();
@@ -68,7 +70,14 @@ function start(s,m,name,id){
   game=s;mode=m;worldName=name;slot=id;cam=null;strategic=false;selected=game.pos;point=null;placing=false;tab='';dirty=false;saveError='';peers=[];chat=[];keys.clear();
   zoom=Number(pref.zoom)||1;document.body.className='playing '+m;$('hud').hidden=false;$('home').hidden=true;$('version').hidden=true;dialog.close();
   $('mode').textContent=m==='local'?'Partida local':'Mundo compartido';$('realm').textContent=s.identity?.realm||name;
-  $('notice').textContent=pref.hints===false?'':'WASD para moverte · E para recolectar · B para construir';refresh();canvas.focus();
+  $('missionButton').hidden=m!=='local';
+  if(m==='local'){
+    updateMissions(game);
+    dirty=true;
+    const guide=missionStatus(game);
+    $('notice').textContent=pref.hints===false||guide.hidden||!guide.current?'':guide.current.goal+' · Diario (J)';
+  }else $('notice').textContent=pref.hints===false?'':'WASD para moverte · E para recolectar · B para construir';
+  refresh();canvas.focus();
 }
 async function leave(){
   await persist();sessionVersion++;net?.close();net=null;mode='';game=null;keys.clear();dialog.close();
@@ -102,7 +111,7 @@ function storePrefs(){localStorage.setItem('ash-prefs-v2',JSON.stringify(pref));
 function info(key){
   const box=setupDialog(key==='credits'?'Créditos':'Controles');
   if(key==='credits')el(box,'p','Kingdoms of Ash · Juego de estrategia y supervivencia de jcarmaproyectos-dev. Mundo, ilustraciones y sistemas creados para este proyecto.');
-  else for(const [a,b] of [['WASD / flechas','Caminar · Mayús para correr'],['E / clic derecho','Recolectar en la parcela próxima'],['B · I · M','Construir · Inventario · Atlas'],['1–6','Accesos rápidos'],['R','Girar el edificio antes de colocarlo'],['Rueda','Acercar o alejar la cámara'],['Esc','Cerrar panel o pausar'],['Pantalla táctil','Arrastra desde el personaje para caminar. Toca una parcela para inspeccionarla.']]){const line=el(box,'div');el(line,'b',a+'  ');el(line,'span',b);}
+  else for(const [a,b] of [['WASD / flechas','Caminar · Mayús para correr'],['E / clic derecho','Recolectar en la parcela próxima'],['B · I · M','Construir · Inventario · Atlas'],['1–6','Accesos rápidos'],['J','Diario de misiones (modo local)'],['R','Girar el edificio antes de colocarlo'],['Rueda','Acercar o alejar la cámara'],['Esc','Cerrar panel o pausar'],['Pantalla táctil','Arrastra desde el personaje para caminar. Toca una parcela para inspeccionarla.']]){const line=el(box,'div');el(line,'b',a+'  ');el(line,'span',b);}
   back(box,()=>mode?pause():dialog.close());
 }
 function pause(){
@@ -116,13 +125,18 @@ function pause(){
 function action(kind,key,target=selected,at){
   if(!game||dialog.open)return;
   if(mode==='online'){net?.action(target,kind,key??undefined,at);return;}
+  const before=captureMissionAction(game,kind,key);
   let text;
   if(kind==='advance')text=W.advance(game);
   else if(kind==='tax'){game.tax=Number(key);text='Tributo actualizado.';}
   else text=W.act(game,target,kind,key,at);
+  const completed=updateMissions(game,before);
+  const guide=missionStatus(game);
+  if(completed.length&&!guide.hidden)text+=' · Misión completada: '+completed.at(-1).title;
   dirty=true;feedback(text);refresh();
 }
 function inspect(value){
+  if(value==='missions'&&mode!=='local')return;
   tab=value;
   if(value!=='build'){placing=false;point=null;}
   panel();
@@ -131,8 +145,8 @@ function panel(){
   const body=$('panel'), drawer=$('drawer');
   drawer.hidden=!tab;body.replaceChildren();
   if(!tab||!game)return;
-  $('section').textContent='Consejo del reino';
-  $('drawerTitle').textContent=toolList.find(([k])=>k===tab)?.[2]||'Chat';
+  $('section').textContent=tab==='missions'?'Guía opcional':'Consejo del reino';
+  $('drawerTitle').textContent=tab==='missions'?'Diario de misiones':toolList.find(([k])=>k===tab)?.[2]||'Chat';
   const c=game.cells[selected], info=realmInfo(game,selected);
   const doAction=(label,kind,key,i,at)=>btn(body,label,()=>action(kind,key,i,at));
   if(tab==='land'){
@@ -161,6 +175,9 @@ function panel(){
     doAction('Enviar caravana · 3 unidades','dispatch',ware);
     if(info.cargo)el(body,'p',info.cargo);
   }else if(tab==='realm'){
+    const season=seasonFor(game.day);
+    el(body,'p',season.name+' · Día '+season.day+'/'+season.length);
+    el(body,'p',season.farm+' víveres por granja · '+season.field+' grano por trigal en cada jornada.');
     el(body,'p',game.pop+' habitantes · '+info.soldiers+' soldados · Albar: '+info.relation);
     doAction('Avanzar jornada','advance');doAction('Firmar pacto con Albar','pact');
     doAction('Movilizar','levy');doAction('Desmovilizar','demobilize');
@@ -168,6 +185,26 @@ function panel(){
   }else if(tab==='atlas'){
     el(body,'p',info.province+' · Control '+info.control+' %');
     btn(body,strategic?'Volver al personaje':'Vista estratégica',()=>{strategic=!strategic;cam=null;panel();});
+  }else if(tab==='missions'){
+    const guide=missionStatus(game);
+    el(body,'p',guide.count+' de '+guide.rows.length+' objetivos completados. Puedes avanzar en cualquier orden.');
+    if(guide.current){
+      btn(body,guide.hidden?'Reanudar guía':'Pausar guía',()=>{
+        setMissionHints(game,guide.hidden);
+        dirty=true;
+        if(!guide.hidden&&$('notice').textContent.includes('Diario (J)'))$('notice').textContent='';
+        panel();
+      });
+    }else el(body,'p','La crónica está completa. Sigue desarrollando tu reino a tu ritmo.');
+    const list=el(body,'ol',null,'mission-list');
+    for(const mission of guide.rows){
+      const current=guide.current===mission;
+      const item=el(list,'li',null,mission.done?'mission-done':current?'mission-current':'');
+      el(item,'small',mission.done?'Completada':current?'Siguiente objetivo':'Pendiente');
+      el(item,'p',mission.title,'mission-title');
+      if(!mission.done)el(item,'p',mission.goal);
+      if(current&&!guide.hidden)el(item,'p',mission.hint);
+    }
   }else if(tab==='chat'){
     for(const line of chat)el(body,'p',line);
     const input=field(body,'Mensaje','');input.maxLength=180;
@@ -176,7 +213,7 @@ function panel(){
 }
 function status(){
   const p=game.player,h=W.axial(game.pos);
-  $('stats').textContent='Jornada '+game.day+'   ·   '+game.gold+' oro   ·   '+game.pop+' habitantes';
+  $('stats').textContent='Jornada '+game.day+' · '+seasonFor(game.day).name+' · '+game.gold+' oro · '+game.pop+' habitantes';
   $('coords').textContent=h.q+' / '+h.r;
   $('survival').textContent='Salud '+Math.ceil(p.health)+' · Comida '+Math.ceil(p.hunger)+' · Agua '+Math.ceil(p.thirst)+' · Energía '+Math.ceil(p.stamina);
 }
@@ -199,7 +236,15 @@ function frame(time){
       moving=Boolean(dx||dy);
       if(moving){
         if(mode==='local'){const x=game.player.x,y=game.player.y;W.move(game,dx,dy,seconds,keys.has('shift'));
-          if(game.player.x!==x||game.player.y!==y)dirty=true;}
+          if(game.player.x!==x||game.player.y!==y){
+            dirty=true;
+            if(updateWalkingMission(game)){
+              const guide=missionStatus(game);
+              if(!guide.hidden&&guide.current)feedback(guide.current.goal+' · Diario (J)');
+              if(tab==='missions')panel();
+            }
+          }
+        }
         else net?.move(dx,dy,keys.has('shift'));
       }
       if(mode==='local'&&dirty&&time-lastSave>2500)persist().catch(()=>{});
@@ -215,6 +260,10 @@ $('online').onclick=multiplayer;
 $('continue').onclick=async()=>{try{const row=(await listSaves())[0];if(row)await resume(row.id);}catch(e){await openLocal();feedback(e.message);}};
 for(const b of document.querySelectorAll('[data-menu]'))b.onclick=()=>b.dataset.menu==='settings'?settings():info(b.dataset.menu);
 for(const [key,icon,label] of toolList)btn($('tools'),icon+' '+label,()=>inspect(key));
+const missionButton=btn($('tools'),'✦ Diario',()=>inspect('missions'));
+missionButton.id='missionButton';
+missionButton.title='Diario de misiones (J)';
+missionButton.hidden=true;
 btn($('tools'),'Chat',()=>{if(mode==='online')inspect('chat');},'chat-button');
 $('pause').onclick=pause;$('closeDrawer').onclick=()=>inspect('');
 $('miniButton').onclick=()=>{strategic=!strategic;inspect('atlas');};
@@ -252,6 +301,7 @@ window.addEventListener('keydown',e=>{
   if(key==='e')gather();
   if(key==='b')inspect('build');
   if(key==='i')inspect('bag');
+  if(key==='j')inspect(tab==='missions'?'':'missions');
   if(key==='m'){strategic=!strategic;inspect('atlas');}
   if(key==='r'&&placing)rotation=(rotation+60)%360;
   if(/^[1-6]$/.test(key))inspect(toolList[Number(key)-1][0]);
