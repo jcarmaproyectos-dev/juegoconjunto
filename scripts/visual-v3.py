@@ -43,6 +43,8 @@ def run(folder):
             if not mobile:
                 expect(page.get_by_text("Moros y Cristianos", exact=True)).to_be_visible()
                 expect(page.locator("#campaign")).to_be_enabled()
+                page.wait_for_function("document.querySelector('.sigil img')?.naturalWidth === 192")
+                assert page.locator("link[rel=icon]").get_attribute("href") == "./v3/assets/escudo.png"
                 snap(page, folder, "menu")
             exercise(page, folder, faction)
             assert not errors, errors
