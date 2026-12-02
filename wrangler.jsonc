@@ -2,7 +2,37 @@
   "name": "kingdoms-of-ash",
   "main": "server/worker.mjs",
   "compatibility_date": "2025-11-18",
-  "assets": {"directory":"./docs","binding":"ASSETS","run_worker_first":["/api/*"]},
-  "durable_objects": {"bindings":[{"name":"VALLEY","class_name":"Valley"}]},
-  "migrations":[{"tag":"v1","new_sqlite_classes":["Valley"]}]
+  "assets": {
+    "directory": "./docs",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "VALLEY",
+        "class_name": "Valley"
+      },
+      {
+        "name": "CROWNS",
+        "class_name": "CrownWorld"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Valley"
+      ]
+    },
+    {
+      "tag": "v3",
+      "new_sqlite_classes": [
+        "CrownWorld"
+      ]
+    }
+  ]
 }

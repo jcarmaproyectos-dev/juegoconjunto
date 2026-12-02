@@ -53,7 +53,7 @@ def run(folder):
 
         context.route("**/*", intercept)
         try:
-            page.goto(origin + "/juegoconjunto/")
+            page.goto(origin + "/juegoconjunto/v2.2.html")
             assert page.locator("body").evaluate("(body) => getComputedStyle(body).backgroundImage").find("/v2.2/assets/bruma.png") >= 0
             exercise(page, context, folder)
             check_legacy(page)

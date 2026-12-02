@@ -1,44 +1,55 @@
-# Kingdoms of Ash · V2.2
+# Kingdoms of Ash · Moros y Cristianos
 
-Prototipo jugable de supervivencia y estrategia medieval. Explora con el personaje, recoge recursos a corta distancia, construye una aldea y gestiona su economía y su territorio.
+V3.0, campaña de fundación, asedio y reconstrucción en una Península Ibérica alternativa. El mapa y las unidades conservan el movimiento continuo sobre hexágonos de las versiones anteriores.
 
-## Ejecutar
+[Guía completa de funciones, edificios y modos](FUNCIONES.md) · [Jugar en GitHub Pages](https://jcarmaproyectos-dev.github.io/juegoconjunto/?v=3.0) · [Escudo del juego](docs/v3/assets/escudo.png)
+
+## Empezar
+
+En **Campaña de aprendizaje** elige reinos cristianos o andalusíes, dificultad, mapa y duración. Ambos bandos comparten el catálogo y tienen arquitectura y estandartes propios. Los cristianos comienzan con dos piedras adicionales y los andalusíes con dos víveres adicionales. Puedes jugar en la península o en un mundo mediterráneo generado por semilla. Ambos mapas tienen 40 × 40 hexágonos.
+
+En el primer día explora, reúne materiales y prepara la defensa. El aviso llega al atardecer. Recluta milicianos desde **Ejército** y construye torres, empalizadas o puertas desde **Construir**. El cuartel permite entrenar arqueros y guardias. El reclutamiento consume oro, comida, herramientas y mano de obra. En dificultad fácil, tres milicianos y dos torres al este del campamento son una defensa inicial viable.
+
+En la segunda jornada llegan exploradores, dos oleadas y un capitán. Selecciona unidades en **Ejército** y da órdenes sobre el mapa. Las tropas se desplazan, atacan y sufren bajas. Las puertas y murallas frenan el paso. La derrota causa daños y un saqueo limitado. En la tercera jornada, abre **Ejército** para reconstruir y **Reino** para pactar con Albar. El modo **Nueva partida local** permite jugar libremente, con las mismas reglas económicas y de combate.
+
+### Controles
+
+| Teclas | Función |
+| --- | --- |
+| WASD, flechas, Mayús | Caminar y correr |
+| E, clic derecho | Recolectar |
+| F, G | Golpear de cerca y abrir Ejército |
+| B, R | Elegir un plano y girarlo |
+| C, V, X | Comer, beber cerca de agua y descansar |
+| J, M, I | Diario, mapa estratégico e inventario |
+| Esc | Cerrar el panel o pausar |
+
+La jornada local dura 12 minutos por defecto. Puedes elegir 2 o 6 minutos al fundar la partida y cambiar la velocidad a ×1, ×2 o ×4 en **Reino**. El avance manual se ofrece si habilitas el modo de prueba al fundar. Los efectos de sonido se activan en Configuración.
+
+## Guardados y versiones
+
+V3 guarda en una base IndexedDB separada. Puedes importar un archivo exportado en V2.2 como una partida libre de V3. La copia original queda disponible en [V2.2](https://jcarmaproyectos-dev.github.io/juegoconjunto/v2.2.html), también accesible con el enlace anterior `?v=2.2`.
+
+## Ejecutar y verificar
 
 | Comando | Resultado |
 | --- | --- |
-| `npm ci` | Instala las herramientas de desarrollo con el lockfile |
-| `npm run dev:local` | Sirve el juego local en http://localhost:8000 con Python 3 |
-| `npm run dev:server` | Levanta el Worker y el Durable Object emulados en http://localhost:8787 |
-| `npm test` | Prueba geometría, movimiento, construcción, producción y economía |
-| `npm run test:online` | Prueba dos sesiones distintas y reconexión con el servidor en ejecución |
-| `python scripts/visual-test.py --screenshots evidence/v2` | Prueba la interfaz con Chromium y Playwright para Python y captura pantallas |
-| `npm run lint`, `npm run typecheck` | Verifica sintaxis y los tipos del protocolo |
-| `npm run build` | Comprueba el empaquetado de Wrangler sin publicar |
+| `npm ci` | Instala dependencias |
+| `npm run dev:local` | Sirve el modo local desde `docs/` |
+| `npm run dev:server` | Sirve el cliente y los Durable Objects en Wrangler local |
+| `npm test` | Prueba mapas, economía, combate, asedio y migración |
+| `npm run test:online` | Prueba el modo cooperativo archivado contra Wrangler |
+| `npm run test:crowns` | Prueba dos reinos V3, calendario, tratado y reconexión contra Wrangler |
+| `python scripts/visual-test.py` | Prueba la V2.2 archivada con Chromium y Playwright para Python |
+| `python scripts/visual-v3.py --screenshots evidence/v3` | Prueba en Chromium el flujo V3 local y captura pantallas |
+| `npm run lint && npm run typecheck && npm run build` | Comprueba sintaxis, tipos de protocolo y empaqueta el Worker sin publicarlo |
 
-## Jugar
+El mapa, el combate y la simulación están en `docs/v3/`. El cliente Canvas 2D usa esos módulos directamente. El mismo motor ejecuta las reglas en `server/crowns.mjs`, un Durable Object SQLite con reino, inventario, capital y campaña propios por sesión. Comparte las parcelas y un calendario global, y cada campaña se simula durante la conexión. Los tratados de alianza y comercio requieren aceptación. El PvP de V3 tiene protección inicial y ocupación por parcelas. La V2.2 mantiene su objeto y su protocolo originales.
 
-- **WASD o flechas** mueven al personaje. **Mayús** activa la carrera. En pantallas táctiles, arrastra sobre el mapa para moverte.
-- **E** recolecta el recurso más próximo del hexágono actual. El clic derecho selecciona un recurso cercano. Un clic normal inspecciona un hexágono.
-- **B, I, M** abren construcción, inventario y mapa estratégico. **1–6** abren los paneles del HUD. Elige un edificio para ver su dibujo, sus materiales y lo que hace. Activa su colocación y haz clic en suelo propio. **R** gira la construcción.
-- **C** come, **V** bebe cerca de una ribera o un pozo y **X** descansa una jornada. Las barras de la esquina inferior izquierda muestran salud, comida, agua y energía.
-- La rueda y los botones **+ / −** cambian el zoom. **Esc** cierra el panel o abre la pausa.
-- Avanza jornadas en Reino para activar cadenas productivas, consumo, tributos y caravanas. La luz cambia desde el amanecer hasta la noche y vuelve al amanecer al cambiar de jornada. Las estaciones duran ocho jornadas y cambian la producción agrícola. La granja cosecha de 2 a 6 víveres y el trigal cosecha de 1 a 5 granos.
-- **J** abre el diario de la partida local. La guía reúne 22 objetivos de exploración, supervivencia, construcción, economía y conquista. El manual describe los 18 edificios. Puedes cumplirlos en cualquier orden y pausar o reanudar las sugerencias.
+## Cloudflare y límites
 
-## Arquitectura y guardados
+GitHub Pages sirve la versión local. Para publicar el multijugador en Cloudflare, autentícate con `npx wrangler login`, comprueba la cuenta con `npx wrangler whoami` y ejecuta `npm run deploy`. El cliente online se abre en el mismo origen del Worker. `wrangler.jsonc` añade el objeto CrownWorld con una migración SQLite aditiva. Este entorno aún carece de credenciales para desplegarlo públicamente.
 
-`docs/v2.2/hex.js` convierte coordenadas axiales y cúbicas y calcula vecinos, rutas y fronteras. El mundo inicial tiene 40 × 40 hexágonos y cada celda puede contener edificios en coordenadas continuas. El Canvas 2D de `docs/v2.2/map.js` dibuja terreno, sprites originales, cámara, minimapa y vista estratégica. `docs/v2.2/world.js` y `docs/v2.2/strategy.js` contienen las reglas compartidas por el navegador y el servidor.
+V3 admite hasta 16 conexiones y 64 identidades. El cliente envía aproximadamente 1,25 mensajes de reloj por segundo y hasta 8 de movimiento cuando caminas. El servidor guarda periódicamente y en cambios relevantes. Con 16 conexiones en movimiento continuo, el máximo aproximado es de 148 mensajes entrantes por segundo antes de añadir acciones y chat. Son operaciones estimadas del juego. Aún faltan pruebas de carga y medición de consumo en Cloudflare.
 
-Los habitantes recorren rutas entre el campamento, casas y edificios de producción. Las patrullas reflejan la leva. El mapa representa hasta 48 habitantes. Cuando se construye un edificio productivo se abre un puesto que puede ocupar un habitante civil. El reparto de la mano de obra determina quién trabaja en el mapa y qué produce cada edificio al avanzar la jornada.
-
-El modo local ejecuta la simulación en el navegador. Usa IndexedDB para guardar ranuras y copias anteriores, con importación y exportación JSON. En el mismo origen, la partida V1 se incorpora como una ranura y conserva su copia de origen. Para trasladar una partida V2 a otra URL, expórtala e impórtala en el navegador de destino.
-
-El modo online utiliza WebSockets y el Durable Object SQLite definido en `server/worker.mjs`. Dos o más personajes comparten un asentamiento con producción, territorio y economía comunes. Cada sesión tiene posición y supervivencia propias. La cookie identifica al personaje al reconectar. El servidor valida acciones y secuencias, persiste el dominio por bloques y distribuye cambios a los jugadores conectados.
-
-## Cloudflare
-
-`wrangler.jsonc` configura el Worker, los archivos estáticos y la migración del Durable Object SQLite. Una vez autenticado en una cuenta autorizada con `npx wrangler login`, comprueba la cuenta con `npx wrangler whoami` y usa `npm run deploy`. Ambos modos se abren desde la URL que devuelva Wrangler. El juego local también se puede servir como sitio estático desde `docs/`.
-
-El límite configurado es de 16 conexiones simultáneas y 500 identidades por mundo. Con movimiento continuo, cada jugador envía hasta 8 mensajes por segundo y cada movimiento aceptado actualiza la fila de su personaje. A 16 jugadores, el máximo teórico es de 128 mensajes y actualizaciones de movimiento por segundo y hasta 2.048 envíos a clientes por segundo. Son estimaciones de operaciones de la aplicación. Las cuotas, el cómputo y el consumo facturable se verifican en el panel de Cloudflare.
-
-Quedan pendientes la verificación pública con credenciales, las pruebas de carga, las campañas entre reinos de jugadores, los mundos de tamaños variables y el panel de métricas. La partida online actual es cooperativa, con un único mundo y simulación por jornadas.
+Quedan para siguientes etapas las invitaciones al reino con permisos, las federaciones, las campañas militares prolongadas, la economía ampliada de regadío y minería, y los reinos avanzados. La campaña inicial, el ejército y el mapa actual usan las reglas y límites descritos arriba.

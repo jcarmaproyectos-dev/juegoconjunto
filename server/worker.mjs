@@ -1,5 +1,7 @@
 import * as engine from '../docs/v2.2/world.js';
 
+export {CrownWorld} from './crowns.mjs';
+
 const ROOM = 'valle-de-bruma-v2';
 const chunkSize = 64;
 const capacity = 16;
@@ -9,6 +11,11 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    if (url.pathname.startsWith('/api/v3/')) {
+      if (url.pathname==='/api/v3/health') return Response.json({world:'frontera',protocol:3});
+      if(req.headers.get('Origin')!==url.origin) return reply('Origen no autorizado',403);
+      return env.CROWNS.get(env.CROWNS.idFromName('frontera')).fetch(req);
+    }
     if (url.pathname === '/api/health') return Response.json({world:ROOM,protocol:2});
     if (req.headers.get('Origin') !== url.origin) return reply('Origen no autorizado',403);
     if (!['/api/session','/api/world'].includes(url.pathname)) return reply('Ruta desconocida',404);
