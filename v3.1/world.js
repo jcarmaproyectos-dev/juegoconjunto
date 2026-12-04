@@ -1,3 +1,6 @@
+import {fortPlacement,siteDistance,conflictsWithSite} from './fortifications.js';
+import {invalidateNavigation,doorGap} from './navigation.js';
+import {transferItem} from './inventory.js';
 import {HEX_SIZE,axialToWorld,worldToAxial,getHexDistance,getHexNeighbors} from './hex.js';
 import {generateIberia, factionProfile} from './iberia.js';
 import {forts, initWar, warAct, warStep, inBattle} from './war.js';
@@ -67,6 +70,7 @@ function change(obj,bill,sign){for(const [k,v] of Object.entries(bill))obj[k]+=s
 export function act(s,i,action,key,point){
   const c=s.cells[i];
   if(!Number.isInteger(i)||!c)return 'Fuera del mapa.';
+  if(action==='withdraw'||action==='deposit')return transferItem(s,action,key,capacity(s));
   if(action==='eat'||action==='drink'||action==='rest')return sustain(s,action);
   const military=warAct(s,i,action,key,point);
   if(military!==null)return military;
@@ -106,6 +110,7 @@ export function act(s,i,action,key,point){
     const resource=node?.resource??yields[c.terrain];s.stock[resource]+=n;c.reserve-=n;s.player.stamina-=3;
     if(node){
       c.harvest??=[0,0,0,0];c.harvest[node.index]+=n;
+      if(node.remaining<=n)invalidateNavigation(s);
     }
     return '+'+n+' · '+names[resource];
   }
@@ -116,9 +121,19 @@ export function act(s,i,action,key,point){
   if(error)return error;
   change(s.stock,b[1],-1);
   const site={key,x:point.x,y:point.y,faction:s.faction,rotation:Math.round(point.rotation||0)%360};
+  const anchor=fortPlacement(i,key,point,size);
+  if(anchor)Object.assign(site,anchor);
   if(Object.hasOwn(forts,key))Object.assign(site,{hp:forts[key],maxHp:forts[key]});
-  (c.structures??=[]).push(site);
-  c.build??=key;
+  const previous=key==='gate'&&anchor&&near(s,i).flatMap(cell=>(cell.structures||[])
+    .filter(t=>t.edgeId===anchor.edgeId).map(t=>({cell,t})))[0];
+  if(previous){
+    previous.cell.structures[previous.cell.structures.indexOf(previous.t)]=site;
+    previous.cell.build=previous.cell.structures[0].key;
+  }else{
+    (c.structures??=[]).push(site);
+    c.build??=key;
+  }
+  invalidateNavigation(s);
   return b[0]+' en servicio.';
 }
 function planProduction(s){
@@ -165,6 +180,7 @@ function finishDay(s){
   const {stock,reserves,working}=planProduction(s);
   Object.assign(s.stock,stock);
   for(const [cellIndex,reserve] of reserves)s.cells[cellIndex].reserve=reserve;
+  if(reserves.size)invalidateNavigation(s);
   const hungry=s.stock.food<s.pop;s.stock.food=Math.max(0,s.stock.food-s.pop);
   if(hungry)s.pop=Math.max(1,s.pop-1);
   else if(s.stock.food>=4&&s.pop<housing(s))s.pop++;
@@ -241,17 +257,24 @@ export function nodesFor(s,i){
 }
 export function placementError(s,i,key,point){
   const c=s.cells[i];
-  if(!Object.hasOwn(buildings,key)||!c||!Number.isFinite(point?.x)||!Number.isFinite(point?.y)||indexAt(point.x,point.y)!==i)return 'Emplazamiento inválido.';
+  if(!Object.hasOwn(buildings,key)||!c||!Number.isFinite(point?.x)||!Number.isFinite(point?.y))return 'Emplazamiento inválido.';
+  const anchor=fortPlacement(i,key,point,size);
+  if(indexAt(point.x,point.y)!==i&&(!anchor||siteDistance(anchor,point.x,point.y)>.001))return 'Emplazamiento inválido.';
   if(distance(s.pos,i)>1)return 'Acércate a la parcela.';
   const recipe=buildings[key];
   if(!c.owned||(recipe[5]&&c.terrain!==recipe[5])||c.terrain==='agua')return 'Elige una parcela propia con terreno compatible.';
   if(!canPay(s.stock,recipe[1]))return 'Faltan materiales.';
-  for(const dx of [-16,16])for(const dy of [-12,12]){
+  if(!anchor)for(const dx of [-16,16])for(const dy of [-12,12]){
     const neighbour=s.cells[indexAt(point.x+dx,point.y+dy)];
     if(!neighbour?.owned||neighbour.terrain==='agua')return 'La huella sale de tus tierras.';
   }
+  const footprint=anchor||point;
+  if(s.war.units.some(unit=>unit.hp>0&&(anchor?.segment
+    ? siteDistance(anchor,unit.x,unit.y)<11
+    : Math.abs(unit.x-footprint.x)<22&&Math.abs(unit.y-footprint.y)<17)))return 'Hay una unidad en la zona de obra.';
   for(const cell of near(s,i)){
-    if(structures(cell).some(t=>Math.abs(t.x-point.x)<34&&Math.abs(t.y-point.y)<26))return 'El espacio está ocupado.';
+    if(key==='gate'&&anchor&&!cell.owned&&structures(cell).some(t=>t.edgeId===anchor.edgeId))return 'Este tramo pertenece a otro reino.';
+    if(structures(cell).some(t=>conflictsWithSite(t,anchor||point,key)))return 'El espacio está ocupado.';
   }
   return null;
 }
@@ -269,8 +292,11 @@ export function move(s,dx,dy,seconds,sprint=false){
     const x=p.x+dx/mag*length/steps,y=p.y+dy/mag*length/steps,i=indexAt(x,y);
     if(i<0||s.cells[i].terrain==='agua')return 'Paso bloqueado.';
     for(const c of near(s,i)){
-      if(structures(c).some(site=>site.hp!==0&&!(site.key==='gate'&&site.open)&&Math.abs(site.x-x)<14&&Math.abs(site.y-y)<10&&
-        Math.hypot(site.x-x,site.y-y)<=Math.hypot(site.x-p.x,site.y-p.y)))return 'Paso bloqueado.';
+      if(structures(c).some(site=>{
+        if(site.hp===0||(site.key==='gate'&&site.open&&doorGap(site,x,y,4)))return false;
+        const hits=site.segment?siteDistance(site,x,y)<10:Math.abs(site.x-x)<14&&Math.abs(site.y-y)<10;
+        return hits&&siteDistance(site,x,y)<=siteDistance(site,p.x,p.y);
+      }))return 'Paso bloqueado.';
     }
     Object.assign(p,{x,y,facing:dx?Math.sign(dx):p.facing});s.pos=i;
     p.stamina=Math.max(0,Math.min(100,p.stamina+(fast?-5:1)*dt/steps));

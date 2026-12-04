@@ -1,3 +1,4 @@
+import {invalidateNavigation} from './navigation.js';
 export async function connectOnline({name,realm,faction,difficulty,color,endpoint=location.origin,onState,onNotice=()=>{},onChat=()=>{},onStatus=()=>{}}){
   const url=new URL('/api/v3/session',endpoint);
   if(url.origin!==location.origin)throw Error('Abre el juego desde el servidor del mundo.');
@@ -18,7 +19,7 @@ export async function connectOnline({name,realm,faction,difficulty,color,endpoin
       socket.onmessage=event=>{
         const m=JSON.parse(event.data);
         if(m.type==='welcome'){clearTimeout(timeout);seq=m.seq;ready=true;retries=0;state=m.state;clearInterval(pulse);pulse=setInterval(()=>send({type:'sync'}),800);onStatus('Conectado');onState(state,m.peers);resolve(session);}
-        if(m.type==='patch'&&state){Object.assign(state,m.realm,m.body);for(const [i,c] of m.cells)state.cells[i]=c;onState(state,m.peers);if(m.message)onNotice(m.message);}
+        if(m.type==='patch'&&state){Object.assign(state,m.realm,m.body);for(const [i,c] of m.cells)state.cells[i]=c;if(m.cells.length)invalidateNavigation(state);onState(state,m.peers);if(m.message)onNotice(m.message);}
         if(m.type==='presence'&&state)onState(state,m.peers);
         if(m.type==='chat')onChat(m.name,m.text);
       };

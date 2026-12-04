@@ -2,6 +2,8 @@
 // axial transform with the simulation; only the canvas camera changes with zoom.
 import {HEX_SIZE as R, axialToWorld, worldToAxial} from './hex.js';
 import {size, nodesFor, buildings, indexAt} from './world.js';
+import {navigationDecor} from './navigation.js';
+import {caravanPosition} from './caravan.js';
 import {paintPerson} from './actors.js';
 import {factionPalette, paintOrchardTree, paintIberianBuilding, paintBanner, paintBattleUnit, paintBattleDamage} from './iberian-art.js';
 import {populationAt} from './population.js';
@@ -16,6 +18,52 @@ const industry=new Set(['forge','kiln','smith','bakery']);
 const corners=Array.from({length:6},(_,i)=>[(Math.cos((i*60-90)*Math.PI/180)*R),(Math.sin((i*60-90)*Math.PI/180)*R)]);
 function rng(seed){let n=seed|0;return()=>{n=Math.imul(n,1664525)+1013904223|0;return(n>>>0)/4294967296;};}
 function polygon(g,pts,color){g.fillStyle=color;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();}
+function paintWallPath(g,site,project,scale,{preview=false,valid=true}={}){
+  const [ax,ay]=project(site.segment.a.x,site.segment.a.y),[bx,by]=project(site.segment.b.x,site.segment.b.y);
+  const dx=bx-ax,dy=by-ay,length=Math.hypot(dx,dy)||1;
+  const gap=site.key==='gate'&&(site.open||preview)?Math.min(.42,20*scale/length):0;
+  const spans=gap?[[0,.5-gap],[.5+gap,1]]:[[0,1]];
+  const palette=factionPalette(site.faction);
+  const wall=site.key==='palisade'?'#9b683c':palette.rock;
+  g.save();
+  if(preview)g.globalAlpha=.72;
+  for(const [a,b] of spans){
+    const from=[ax+a*dx,ay+a*dy],to=[ax+b*dx,ay+b*dy];
+    if(site.hp===0&&!preview){
+      g.strokeStyle='#7d695b';g.lineWidth=Math.max(2,scale*4);g.setLineDash([6*scale,9*scale]);
+      g.beginPath();g.moveTo(...from);g.lineTo(...to);g.stroke();continue;
+    }
+    const height=site.key==='palisade'?8:12;
+    g.lineCap='butt';
+    for(const [offset,width,color] of [[2,13,'#43332370'],[-height*.4,9,preview?(valid?'#aaf4b4':'#f86a63'):wall],[-height,2,'#efe0b3']]){
+      g.strokeStyle=color;g.lineWidth=Math.max(1,width*scale);
+      g.beginPath();g.moveTo(from[0],from[1]+offset*scale);g.lineTo(to[0],to[1]+offset*scale);g.stroke();
+    }
+    if(!preview&&scale>.45)for(let t=a;t<b;t+=Math.max(.035,14*scale/length)){
+      rect(g,ax+t*dx-2*scale,ay+t*dy-(height+3)*scale,5*scale,4*scale,'#ceaf76');
+    }
+  }
+  if(site.key==='gate'&&site.hp!==0){
+    for(const offset of [-20,20]){
+      const x=ax+dx*.5+dx/length*offset*scale,y=ay+dy*.5+dy/length*offset*scale;
+      rect(g,x-4*scale,y-13*scale,8*scale,16*scale,'#a48a65');
+      rect(g,x-5*scale,y-16*scale,10*scale,4*scale,'#e1c99b');
+    }
+  }
+  g.restore();
+}
+function roadBranch(g,x,y,ex,ey,scale,seed){
+  const dx=ex-x,dy=ey-y,curve=(seed%9-4)*scale;
+  const bend={x:x+dx*.52-dy*.001*curve,y:y+dy*.52+curve};
+  for(const [size,color] of [[15,'#65574048'],[11,'#846c498f'],[7,'#c4a676'],[2,'#e4c79275']]){
+    g.strokeStyle=color;g.lineWidth=Math.max(1,size*scale);g.lineCap='round';
+    g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(bend.x,bend.y,ex,ey);g.stroke();
+  }
+  if(scale>.48)for(let i=1;i<=5;i++){
+    const t=i/6,r=1-t,ox=r*r*x+2*r*t*bend.x+t*t*ex,oy=r*r*y+2*r*t*bend.y+t*t*ey;
+    rect(g,ox+(i%3-1)*3*scale,oy+(i%2?3:-3)*scale,2*scale,scale,'#806d55');
+  }
+}
 function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x|0,y|0,w,h);}
 function ellipse(g,x,y,w,h,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill();}
 function surface(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
@@ -254,7 +302,7 @@ function ground(type,v,biome){
   paintGround(g,type,v,corners.map(([x,y])=>[x/2,y/2]),biome);
   terrains.set(key,c);return c;
 }
-const cameras=new WeakMap();
+const cameras=new WeakMap(), peerSwings=new WeakMap();
 const profiles={
   Primavera:['#ffe0a2','18','#102e3945'],
   Verano:['#ffce87','21','#173e3b4e'],
@@ -305,8 +353,8 @@ function light(canvas,g,width,height,season,phase){
 }
 function shownAction(action,time,state,hero){
   const type=action?.type, start=action?.startedAt;
-  if((type!=='gather'&&type!=='build')||!Number.isFinite(start))return null;
-  const progress=(time-start)/(type==='build'?840:620);
+  if(!['gather','build','strike'].includes(type)||!Number.isFinite(start))return null;
+  const progress=(time-start)/(type==='build'?840:type==='strike'?440:620);
   if(progress<0||progress>=1)return null;
   const x=Number.isFinite(action.x)?action.x:hero.x,y=Number.isFinite(action.y)?action.y:hero.y;
   const terrain=state.cells[indexAt(x,y)]?.terrain;
@@ -317,7 +365,7 @@ function actionDust(g,x,y,scale,action){
   const burst=action.progress-.22;
   if(burst<0)return;
   const fall=burst*burst;
-  const color=action.type==='build'?'#d2ba92':action.source==='stone'||action.source==='ore'?'#c9ccc0':action.source==='food'?'#b8c781':'#e2af66';
+  const color=action.type==='strike'?'#ffdeae':action.type==='build'?'#d2ba92':action.source==='stone'||action.source==='ore'?'#c9ccc0':action.source==='food'?'#b8c781':'#e2af66';
   g.save();
   g.globalAlpha=clamp((1-action.progress)*1.25,0,.8);
   for(let i=0;i<8;i++){
@@ -363,17 +411,18 @@ export function draw(canvas,s,selected,zoom=1,options={}){
       polygon(g,pts,c.occupation?'#a651386b':c.boss?'#6a324c70':'#e2bf754b');
     }
     if(c.road){
-      g.lineCap='round';
-      g.beginPath();
+      const sites=[];
       for(const [dq,dr] of neighbors){
         const nq=q+dq,nr=r+dr;
         if(nq<0||nq>=size||nr<0||nr>=size||!s.cells[nr*size+nq].road)continue;
-        const np=axialToWorld(nq,nr),[ex,ey]=project((np.x+p.x)/2,(np.y+p.y)/2);
-        g.moveTo(x,y);g.lineTo(ex,ey);
+        const np=axialToWorld(nq,nr);
+        sites.push(project((np.x+p.x)/2,(np.y+p.y)/2));
       }
-      g.strokeStyle='#715d42';g.lineWidth=Math.max(3,scale*11);g.stroke();
-      g.strokeStyle='#c7ab7c';g.lineWidth=Math.max(2,scale*7);g.stroke();
-      rect(g,x-3*scale,y-3*scale,6*scale,6*scale,'#c7ab7c');
+      for(const h of c.structures||[]){
+        if(h.hp!==0&&(!h.segment||h.key==='gate'))sites.push(project(h.x,h.y+(h.segment?0:15)));
+      }
+      for(const [j,[ex,ey]] of sites.entries())roadBranch(g,x,y,ex,ey,scale,i*17+j);
+      if(!sites.length)ellipse(g,x,y,11*scale,6*scale,'#b99b6d');
     }
     for(let side=0;side<6;side++){
       const [dq,dr]=neighbors[side],nq=q+dq,nr=r+dr,other=nq>=0&&nq<size&&nr>=0&&nr<size?s.cells[nr*size+nq]:null;
@@ -393,30 +442,32 @@ export function draw(canvas,s,selected,zoom=1,options={}){
       const nodes=nodesFor(s,i);
       const pictogramFor=n=>n.resource==='wood'?(orchardBiomes[c.biome]||'olive'):n.resource;
       for(const n of nodes)if(n.remaining>0)addSprite(n.x,n.y,pictogramFor(n),(v+n.index)%12,1.25);
-      const rand=rng(i*181+s.seed);
-      for(let j=0;j<(c.terrain==='bosque'?16:c.terrain==='sierra'?8:c.terrain==='agua'?11:4);j++){
-        const dx=(rand()-.5)*R*1.48,dy=(rand()-.5)*R*1.48;
-        if(Math.abs(dx)+Math.abs(dy)>R*1.15)continue;
-        if(c.terrain==='bosque'&&c.reserve){
-          const tree=orchardBiomes[c.biome]||(j%4===0?'cypress':'olive');
-          addSprite(p.x+dx,p.y+dy,tree,(v+j)%12,.86+rand()*.64);
-        }
-        else if(c.terrain==='sierra')addSprite(p.x+dx,p.y+dy,j%3===0?'crag':'stone',j,.8+rand()*.8);
-        else if(c.terrain==='agua'){const xx=x+dx*scale,yy=y+dy*scale;rect(g,xx+Math.sin(time/920+j)*5*scale,yy,10*scale,1,'#cce8d58c');}
-        else if(j%2===0){
-          const plant=orchardBiomes[c.biome]||(c.biome==='vinedo'?'vines':c.biome==='trigal'?'grain':'flowers');
-          addSprite(p.x+dx,p.y+dy,plant,(v+j)%12,.8+rand()*.4);
+      for(const d of navigationDecor(s,i)){
+        const tree=orchardBiomes[c.biome]||(d.j%4===0?'cypress':'olive');
+        addSprite(d.x,d.y,d.terrain==='bosque'?tree:d.j%3===0?'crag':'stone',(v+d.j)%12,d.factor);
+      }
+      if(!['bosque','sierra'].includes(c.terrain)){
+        const rand=rng(i*181+s.seed);
+        for(let j=0;j<(c.terrain==='agua'?11:4);j++){
+          const dx=(rand()-.5)*R*1.48,dy=(rand()-.5)*R*1.48;
+          if(Math.abs(dx)+Math.abs(dy)>R*1.15)continue;
+          if(c.terrain==='agua')rect(g,x+dx*scale+Math.sin(time/920+j)*5*scale,y+dy*scale,10*scale,1,'#cce8d58c');
+          else if(j%2===0){
+            const plant=orchardBiomes[c.biome]||(c.biome==='vinedo'?'vines':c.biome==='trigal'?'grain':'flowers');
+            addSprite(p.x+dx,p.y+dy,plant,(v+j)%12,.8+rand()*.4);
+          }
         }
       }
     }
     for(const h of c.structures||[]){
       const stonework=fortifications.has(h.key);
       const hFaction=h.faction||faction;
-      addSprite(h.x,h.y,h.key,0,stonework?1.08:1.55,h.rotation,hFaction);
+      if(h.segment)push(h.x,h.y,()=>paintWallPath(g,h,project,scale));
+      else addSprite(h.x,h.y,h.key,0,stonework?1.08:1.55,h.rotation,hFaction);
       if(stonework&&!options.strategic){
         push(h.x,h.y+.2,(xx,yy)=>{
           g.save();g.translate(xx,yy);g.scale(scale,scale);
-          if(h.key==='gate'&&h.open)rect(g,-6,-11,12,10,'#786a51');
+          if(h.key==='gate'&&h.open&&!h.segment)rect(g,-6,-11,12,10,'#786a51');
           paintBattleDamage(g,h,time);
           g.restore();
         });
@@ -434,15 +485,12 @@ export function draw(canvas,s,selected,zoom=1,options={}){
     }
     if(c.boss||c.occupation)addSprite(p.x,p.y,'castle',0,2.7,0,otherFaction);
     if(c.occupation){g.fillStyle='#923e2c';g.fillRect(x-3,y-40*scale,6,10);}
-    const caravan=s.strategy?.caravan;
-    if(caravan&&caravan.route[caravan.step]===i)push(p.x+25,p.y+10,(xx,yy)=>{
-      g.save();g.translate(xx,yy);g.scale(scale,scale);
-      rect(g,-8,-8,16,7,'#8b623e');rect(g,-7,-12,14,6,'#d7c29a');rect(g,-6,-2,3,4,'#414338');rect(g,4,-2,3,4,'#414338');g.restore();
-    });
     if(c.build&&!c.structures?.length)addSprite(p.x,p.y,c.build,0,1.6);
     if(i===19*size+32)addSprite(p.x,p.y,'castle',0,2.5,0,otherFaction);
   }
-  const action=!options.strategic?shownAction(options.action,time,s,hero):null;
+  const strike=s.war?.strikeDelay;
+  const action=!options.strategic&&strike>.16?{type:'strike',progress:1-strike/.65,x:hero.x+(hero.facing||1)*21,y:hero.y}
+    :!options.strategic?shownAction(options.action,time,s,hero):null;
   if(!options.strategic&&!options.menu){
     for(const resident of populationAt(s,time)){
       const [x,y]=project(resident.x,resident.y);
@@ -454,6 +502,16 @@ export function draw(canvas,s,selected,zoom=1,options={}){
       });
     }
   }
+  const caravan=caravanPosition(s);
+  if(caravan)push(caravan.x,caravan.y,(xx,yy)=>{
+    g.save();g.translate(xx,yy);g.scale(caravan.facing*scale,scale);
+    ellipse(g,0,1,16,3,'#49352244');
+    rect(g,-12,-12,21,10,'#614730');rect(g,-11,-13,19,7,'#ba9358');rect(g,-10,-15,17,5,'#e0c596');
+    rect(g,-12,-4,5,6,'#3b3b32');rect(g,3,-4,5,6,'#3b3b32');
+    rect(g,8,-11,11,7,'#815332');rect(g,15,-16,5,9,'#a07245');
+    rect(g,13,-5,2,5,'#593823');rect(g,19,-5,2,5,'#593823');
+    g.restore();
+  });
   push(hero.x,hero.y,(x,y)=>{
     if(options.strategic){ellipse(g,x,y,4,4,'#201e23');ellipse(g,x,y,2.4,2.4,'#ffdea4');return;}
     const swing=options.moving?null:action;
@@ -461,12 +519,21 @@ export function draw(canvas,s,selected,zoom=1,options={}){
     g.save();g.translate(x,y);g.scale(facing*scale*1.12,scale*1.12);
     paintPerson(g,{color:factionPalette(faction).cloth,time,moving:options.moving,action:swing,source:swing?.source,faction});g.restore();
   });
+  let animations=peerSwings.get(canvas);
+  if(!animations){animations=new Map();peerSwings.set(canvas,animations);}
+  for(const [id,attack] of animations)if(time-attack.start>1600)animations.delete(id);
   for(const peer of options.peers||[]){
     const p=Number.isFinite(peer.x)?peer:axialToWorld(peer.pos%size,Math.floor(peer.pos/size));
     push(p.x,p.y,(x,y)=>{
       if(options.strategic){ellipse(g,x,y,3,3,'#9ccde3');return;}
       g.save();g.translate(x,y);g.scale(scale,scale);
-      paintPerson(g,{color:'#537391',time,variant:1});g.restore();
+      let attack=animations.get(peer.id);
+      if(peer.attack&&attack?.nonce!==peer.attack){
+        attack={nonce:peer.attack,start:time};animations.set(peer.id,attack);
+      }
+      const elapsed=attack?time-attack.start:Infinity;
+      const swing=elapsed<440?{type:'strike',progress:elapsed/440}:null;
+      paintPerson(g,{color:'#537391',time,variant:1,action:swing});g.restore();
       g.font='12px system-ui';g.fillStyle='#fff5d7';g.textAlign='center';g.fillText(peer.name,x,y-37*scale);
     });
   }
@@ -487,7 +554,8 @@ export function draw(canvas,s,selected,zoom=1,options={}){
   }
   if(options.preview?.key){
     const h=options.preview,im=sprite(h.key,0,faction);
-    push(h.x,h.y,(xx,yy)=>{
+    if(h.segment)push(h.x,h.y,()=>paintWallPath(g,{...h,faction},project,scale,{preview:true,valid:h.valid}));
+    else push(h.x,h.y,(xx,yy)=>{
       g.save();g.translate(xx,yy);g.scale(scale,scale);
       ellipse(g,0,0,25,13,h.valid?'#6be49991':'#ed685abb');
       g.globalAlpha=.72;g.scale(h.rotation%180?-1:1,1);g.drawImage(im,-57.6,-88,115.2,105.6);g.restore();
@@ -497,16 +565,19 @@ export function draw(canvas,s,selected,zoom=1,options={}){
   if(!options.strategic)for(const shot of s.war?.shots||[]){
     const [x,y]=project(shot.x,shot.y),[tx,ty]=project(shot.tx,shot.ty);
     if(!Number.isFinite(x+y+tx+ty))continue;
-    const distance=Math.hypot(tx-x,ty-y)||1,t=Math.min(1,11/distance);
+    const span=Math.hypot(tx-x,ty-y)||1,tail=Math.min(1,11/span);
+    const t=clamp(1-shot.life/.45,0,1),from=Math.max(0,t-tail);
     g.strokeStyle='#e6ce94';g.lineWidth=Math.max(1,scale);
-    g.beginPath();g.moveTo(x,y-9*scale);g.lineTo(x+(tx-x)*t,y+(ty-y)*t-9*scale);g.stroke();
+    g.beginPath();g.moveTo(x+(tx-x)*from,y+(ty-y)*from-9*scale);g.lineTo(x+(tx-x)*t,y+(ty-y)*t-9*scale);g.stroke();
     rect(g,x+(tx-x)*t-1,y+(ty-y)*t-9*scale,2,2,'#f3ead5');
   }
   const phase=visualTime(canvas,s,time);
   if(!options.strategic)light(canvas,g,width,height,seasonFor(s.day).name,phase);
   function worldPoint(e){const b=canvas.getBoundingClientRect();return coords((e.clientX-b.left)*width/b.width,(e.clientY-b.top)*height/b.height);}
   function pick(e){const p=worldPoint(e),{q,r}=worldToAxial(p.x,p.y);return q>=0&&q<size&&r>=0&&r<size?r*size+q:null;}
-  pick.world=worldPoint;return pick;
+  pick.world=worldPoint;pick.scale=scale;
+  pick.screen=point=>{const [x,y]=project(point.x,point.y);return {x,y};};
+  return pick;
 }
 const miniCaches=new WeakMap();
 export function drawMinimap(canvas,s,selected){

@@ -1,3 +1,8 @@
+import {drawNavigationDebug} from './navigation-debug.js';
+import {fortPlacement,isFortPiece,siteDistance} from './fortifications.js';
+import {resourceIcon} from './resource-icons.js';
+import {warehouse,badge} from './warehouse-ui.js';
+import {pickup,paintPickups,clearPickups} from './field-feedback.js';
 import * as W from './world.js';
 import {draw,drawMinimap,drawBuildingPreview,dayPhase} from './map.js';
 import {listSaves,loadSave,saveGame,deleteSave,exportSave,importSave,renameSave,restoreBackup} from './saves.js';
@@ -16,7 +21,7 @@ let game,slot,worldName='',mode='',net,peers=[],selected=0,tab='',zoom=1,strateg
 let blueprint='house',ware='wood',placing=false,point=null,rotation=0,dirty=false,lastSave=0,sessionVersion=0;
 let chat=[],nextFrame=0,cam=null,lastFrame=0,saveError='';
 let workAnimation,pendingWork,displayedDay,helpOpen=false;
-let shownPhase='',armySnapshot='';
+let shownPhase='',armySnapshot='',wallStroke=null,lastRouteWarning=null,edgeError='',statsKey='',lastStock='';
 let menuVersion=0,drag=null,clockSpeed=1,selectedUnits=new Set(),pendingOrder='',clockDirty=0;
 let pref={};
 try{pref=JSON.parse(localStorage.getItem('ash-prefs-v3')||'{}')||{};}catch{}
@@ -156,6 +161,7 @@ async function resume(id){const data=await loadSave(id),rows=await listSaves();i
 function start(s,m,name,id){
   if(!s.war&&m==='local')initWar(s,{});
   clockSpeed=1;selectedUnits.clear();pendingOrder='';clockDirty=0;game=s;mode=m;worldName=name;slot=id;cam=null;strategic=false;selected=game.pos;point=null;placing=false;tab='';dirty=false;saveError='';peers=[];chat=[];keys.clear();
+  clearPickups();wallStroke=null;edgeError='';statsKey='';lastStock='';lastRouteWarning=s.war?.log?.at(-1);
   workAnimation=undefined;pendingWork=undefined;displayedDay=s.day;helpOpen=false;
   shownPhase='';armySnapshot='';
   $('day-turn').textContent='';
@@ -200,6 +206,8 @@ function settings(){
   el(box,'p','Mostrar consejos al comenzar');select(box,[[1,'Sí'],[0,'No']],pref.hints===false?0:1,v=>{pref.hints=!!+v;storePrefs();},'Consejos');
   el(box,'p','Efectos de sonido');
   select(box,[[0,'Silencio'],[.25,'Bajo'],[.5,'Medio'],[1,'Alto']],pref.volume||0,async v=>{pref.volume=+v;setVolume(+v);storePrefs();if(+v&&await enableAudio())playCue('confirm');},'Volumen');
+  el(box,'p','Depuración de navegación (P)');
+  select(box,[[0,'Oculta'],[1,'Visible']],pref.pathDebug?1:0,v=>{pref.pathDebug=+v===1;storePrefs();},'Depuración de navegación');
   btn(box,'Alternar pantalla completa',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen());
   back(box,()=>mode?pause():dialog.close());
 }
@@ -207,7 +215,7 @@ function storePrefs(){localStorage.setItem('ash-prefs-v3',JSON.stringify(pref));
 function info(key){
   const box=setupDialog(key==='credits'?'Créditos':'Controles');
   if(key==='credits')el(box,'p','Kingdoms of Ash · Juego de estrategia y supervivencia de jcarmaproyectos-dev. Mundo, ilustraciones y sistemas creados para este proyecto.');
-  else for(const [a,b] of [['WASD / flechas','Caminar · Mayús para correr'],['E / clic derecho','Recolectar en la parcela próxima'],['B · I · M','Construir · Inventario · Atlas'],['1–6','Accesos rápidos'],['J','Diario de misiones (modo local)'],['G · F','Consejo de guerra · atacar cerca'],['C · V · X','Comer · Beber · Descansar'],['F · G','Golpear de cerca · Ejército'],['R','Girar el edificio antes de colocarlo'],['Rueda','Acercar o alejar la cámara'],['Esc','Cerrar panel o pausar'],['Pantalla táctil','Arrastra desde el personaje para caminar. Toca una parcela para inspeccionarla.']]){const line=el(box,'div');el(line,'b',a+'  ');el(line,'span',b);}
+  else for(const [a,b] of [['WASD / flechas','Caminar · Mayús para correr'],['E / clic derecho','Recolectar en la parcela próxima'],['B · I · M','Construir · Inventario · Atlas'],['1–6','Accesos rápidos'],['J','Diario de misiones (modo local)'],['G · F','Consejo de guerra · atacar cerca'],['C · V · X','Comer · Beber · Descansar'],['P','Mostrar rutas y obstáculos'],['R','Girar el edificio antes de colocarlo'],['Rueda','Acercar o alejar la cámara'],['Esc','Cerrar panel o pausar'],['Pantalla táctil','Arrastra desde el personaje para caminar. Toca una parcela para inspeccionarla.']]){const line=el(box,'div');el(line,'b',a+'  ');el(line,'span',b);}
   back(box,()=>mode?pause():dialog.close());
 }
 function pause(){
@@ -219,13 +227,25 @@ function pause(){
 }
 
 function confirmWork(work,message){
-  if(!work)return;
-  const done=work.type==='gather'?/^\+\d+ · /.test(message):message.endsWith(' en servicio.');
-  if(done){workAnimation={...work,startedAt:performance.now()};playCue(work.type);}
+  const match=/^\+(\d+) · (.+)$/.exec(message);
+  if(match){
+    const key=Object.keys(W.names).find(k=>W.names[k]===match[2]);
+    if(key){
+      const location=Number.isFinite(work?.x)?work:game.player;
+      pickup(key,Number(match[1]),game.stock[key],{x:location.x,y:location.y});
+      workAnimation={type:'gather',source:key,x:location.x,y:location.y,startedAt:performance.now()};
+      playCue('gather');
+    }
+  }else if(work?.type==='strike'&&['Golpe certero.','No hay enemigos al alcance.'].includes(message)){
+    workAnimation={type:'strike',source:'sword',x:game.player.x+(game.player.facing||1)*20,y:game.player.y,startedAt:performance.now()};
+    playCue('strike');
+  }else if(work?.type==='build'&&message.endsWith(' en servicio.')){
+    workAnimation={...work,startedAt:performance.now()};playCue('build');
+  }
 }
 function action(kind,key,target=selected,at){
   if(!game||dialog.open)return;
-  const work=['gather','build'].includes(kind)?{type:kind,x:at?.x,y:at?.y,source:kind==='gather'?W.nodesFor(game,target)[0]?.resource:undefined}:undefined;
+  const work=['gather','build','strike'].includes(kind)?{type:kind,x:at?.x,y:at?.y}:undefined;
   if(mode==='online'){pendingWork=work;net?.action(target,kind,key??undefined,at);return;}
   const before=captureMissionAction(game,kind,key);
   let text;
@@ -233,7 +253,6 @@ function action(kind,key,target=selected,at){
   else if(kind==='tax'){game.tax=Number(key);text='Tributo actualizado.';}
   else text=W.act(game,target,kind,key,at);
   confirmWork(work,text);
-  if(kind==='strike'&&text==='Golpe certero.')playCue('strike');
   const completed=updateMissions(game,before);
   const guide=missionStatus(game);
   if(completed.length&&!guide.hidden)text+=' · Misión completada: '+completed.at(-1).title;
@@ -244,6 +263,7 @@ function inspect(value){
   const previous=tab;
   tab=value;
   if(previous!==value)helpOpen=false;
+  wallStroke=null;edgeError='';$('placementHint').hidden=true;
   if(value!=='army')pendingOrder='';
   if(value!=='build'){placing=false;point=null;}
   panel();
@@ -330,8 +350,7 @@ function panel(){
     if(c.owned&&c.structures.some(t=>t.hp<t.maxHp))doAction('Reparar · 2 maderas y 1 piedra','repair',undefined,selected,point);
     if(c.boss)doAction('Asediar fortaleza','siege');
   }else if(tab==='bag'){
-    const grid=el(body,'div',null,'stock');
-    for(const [k,v] of Object.entries(W.names))el(grid,'p',v+' · '+game.stock[k]);
+    warehouse(body,game,action);
     for(const [label,key] of [['Comer (C)','eat'],['Beber (V)','drink'],['Descansar (X)','rest']])doAction(label,key,undefined,game.pos);
   }else if(tab==='build'){
     select(body,Object.entries(W.buildings).map(([k,v])=>[k,v[0]]),blueprint,v=>{blueprint=v;panel();$('panel').querySelector('select').focus();turnPage(body,'book-turn');},'Edificio');
@@ -348,21 +367,30 @@ function panel(){
     const costs=el(body,'ul',null,'build-costs');
     for(const [resource,required] of Object.entries(b[1])){
       const available=game.stock[resource];
-      el(costs,'li',W.names[resource]+' '+available+' / '+required,available<required?'missing':'');
+      const row=el(costs,'li',null,available<required?'missing':'');
+      badge(row,resource,W.names[resource]+' '+available+' / '+required);
+      if(available<required)el(row,'small','Faltan '+(required-available));
     }
     if(b[4]){
       el(body,'p','Requiere un trabajador. Los puestos se cubren con habitantes de la aldea.');
-      if(Object.keys(b[3]).length)el(body,'p','Consume por jornada: '+Object.entries(b[3]).map(([k,v])=>v+' '+W.names[k]).join(', ')+'.');
+      const recipe=el(body,'div',null,'recipe');
+      for(const [k,v] of Object.entries(b[3]))badge(recipe,k,'−'+v+' '+W.names[k]);
+      const season=seasonFor(game.day);
+      const output=blueprint==='farm'?{food:season.farm}:blueprint==='field'?{grain:season.field}:b[4];
+      for(const [k,v] of Object.entries(output))badge(recipe,k,'+'+v+' '+W.names[k]);
     }
     btn(body,placing?'Cancelar emplazamiento':'Colocar '+b[0],()=>{placing=!placing;point=null;panel();});
-    if(placing)el(body,'p','Mueve el cursor para elegir el emplazamiento. Clic para construir · R para girar.');
+    if(placing&&isFortPiece(blueprint)){
+      el(body,'p',blueprint==='tower'?'Se ajusta al vértice más cercano.':blueprint==='gate'?'Elige el borde del paso que quieres abrir.':'Elige un borde o arrastra para construir tramos seguidos.');
+    }else if(placing)el(body,'p','Mueve el cursor para elegir el emplazamiento. Clic para construir · R para girar.');
   }else if(tab==='market'){
     select(body,Object.entries(W.names),ware,v=>{ware=v;panel();},'Mercancía');
-    el(body,'p','Albar · '+game.npc[ware]+' unidades');
+    const quote=el(body,'div',null,'recipe');
+    badge(quote,ware,W.names[ware]+' · '+game.npc[ware]+' en Albar');badge(quote,'gold',game.gold+' en tesorería');
     doAction('Comprar · '+marketPrice(game,ware,true)+' oro','buy',ware);
     doAction('Vender · '+marketPrice(game,ware,false)+' oro','sell',ware);
     doAction('Enviar caravana · 3 unidades','dispatch',ware);
-    if(info.cargo)el(body,'p',info.cargo);
+    if(info.cargo)badge(body,game.strategy.caravan.key,info.cargo);
   }else if(tab==='realm'){
     const season=seasonFor(game.day);
     el(body,'p',season.name+' · Día '+season.day+'/'+season.length);
@@ -423,7 +451,19 @@ function status(){
     void turn.offsetWidth;
     turn.classList.add('day-reveal');
   }
-  $('stats').textContent='Jornada '+game.day+' · '+seasonFor(game.day).name+' · '+game.gold+' oro · '+game.pop+' habitantes';
+  const event=game.war.log.at(-1);
+  if(event&&event.text!==lastRouteWarning&&event.text.includes('Destino inaccesible'))feedback(event.text);
+  lastRouteWarning=event?.text;
+  const summary=[game.day,game.gold,game.pop,game.stock.wood,game.stock.stone,game.stock.food].join('|');
+  if(summary!==statsKey){
+    statsKey=summary;const box=$('stats');box.replaceChildren();el(box,'span','Jornada '+game.day+' · '+game.pop+' habitantes');
+    const strip=el(box,'div',null,'resource-strip');
+    for(const k of ['gold','wood','stone','food'])badge(strip,k,k==='gold'?game.gold:game.stock[k]);
+  }
+  if(tab==='bag'){
+    const stockKey=JSON.stringify([game.day,game.stock,game.player.pack,game.strategy.caravan,game.pop]);
+    if(stockKey!==lastStock&&!document.activeElement?.matches('#panel select')){lastStock=stockKey;panel();}
+  }
   $('coords').textContent=h.q+' / '+h.r;
   for(const [key,bar] of survivalBars)bar.value=p[key];
 }
@@ -466,8 +506,16 @@ function frame(time){
       }
       if(mode==='local'&&dirty&&time-lastSave>2500)persist().catch(()=>{});
     }
-    const preview=placing&&point?{...point,key:blueprint,rotation,valid:!W.placementError(game,W.indexAt(point.x,point.y),blueprint,point)}:null;
-    pick=draw(canvas,game,selected,zoom,{time,strategic,peers,moving,preview,action:workAnimation});
+    let preview=null;
+    if(placing&&point){
+      const i=W.indexAt(point.x,point.y);
+      const error=W.placementError(game,i,blueprint,point);
+      preview={...point,key:blueprint,rotation,...fortPlacement(i,blueprint,point),valid:!error};
+      if(error!==edgeError){edgeError=error;$('placementHint').textContent=error||'';}
+      $('placementHint').hidden=!error;
+    }else $('placementHint').hidden=true;
+    pick=draw(canvas,game,selected,zoom,{time,strategic,peers,moving,preview,action:workAnimation,selectedUnits});
+    paintPickups(time,pick);if(pref.pathDebug)drawNavigationDebug(canvas,game,pick);
     if(time>nextFrame){status();drawMinimap($('mini'),game,selected);nextFrame=time+180;}
   }
   requestAnimationFrame(frame);
@@ -478,7 +526,11 @@ $('saves').onclick=()=>openLocal().catch(e=>feedback(e.message));
 $('online').onclick=multiplayer;
 $('continue').onclick=async()=>{try{const row=(await listSaves())[0];if(row)await resume(row.id);}catch(e){await openLocal();feedback(e.message);}};
 for(const b of document.querySelectorAll('[data-menu]'))b.onclick=()=>b.dataset.menu==='settings'?settings():info(b.dataset.menu);
-for(const [key,icon,label] of toolList)btn($('tools'),icon+' '+label,()=>inspect(key));
+for(const [key,icon,label] of toolList){
+  const tool=btn($('tools'),label,()=>inspect(key));
+  const sprite={bag:'food',build:'tools',market:'gold'}[key];
+  if(sprite)tool.prepend(resourceIcon(sprite));else tool.prepend(icon+' ');
+}
 btn($('tools'),'⚔ Ejército',()=>inspect('army')).id='army';
 const missionButton=btn($('tools'),'✦ Diario',()=>inspect('missions'));
 missionButton.id='missionButton';
@@ -492,6 +544,7 @@ canvas.onwheel=e=>{if(game){e.preventDefault();scale(e.deltaY<0?.15:-.15);}};
 canvas.onpointermove=e=>{
   if(!game||!pick)return;
   if(placing)point=pick.world(e);
+  if(wallStroke&&wallStroke.pointer===e.pointerId)applyStroke(e);
   if(drag&&e.pointerType==='touch'){
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     for(const key of ['a','d','w','s'])keys.delete(key);
@@ -500,15 +553,39 @@ canvas.onpointermove=e=>{
     drag.moved ||= Math.abs(dx)>12||Math.abs(dy)>12;
   }
 };
-canvas.onpointerdown=e=>{if(game&&e.pointerType==='touch'){drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);}};
-canvas.onpointercancel=()=>{drag=null;keys.clear();};
+function applyStroke(e){
+  const i=pick(e);if(i==null)return;
+  point=pick.world(e);const snap=fortPlacement(i,blueprint,point);
+  if(!snap?.edgeId||wallStroke.edges.has(snap.edgeId)||wallStroke.edges.size>=12)return;
+  wallStroke.edges.add(snap.edgeId);
+  selected=i;
+  if(mode==='online')wallStroke.placements.push({index:i,point:{...point}});
+  else action('build',blueprint,i,point);
+}
+canvas.onpointerdown=e=>{
+  if(!game||!pick||e.button!==0)return;
+  if(placing&&['wall','palisade'].includes(blueprint)){
+    wallStroke={pointer:e.pointerId,edges:new Set(),placements:[],key:blueprint};canvas.setPointerCapture(e.pointerId);applyStroke(e);
+  }else if(e.pointerType==='touch'){drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);}
+};
+canvas.onpointercancel=()=>{wallStroke=null;drag=null;keys.clear();};
 canvas.onpointerup=e=>{
   if(!game||!pick||e.button!==0)return;
+  if(wallStroke){
+    const stroke=wallStroke, current=net;
+    wallStroke=null;
+    for(const [offset,site] of stroke.placements.entries()){
+      setTimeout(()=>{if(net===current&&mode==='online')action('build',stroke.key,site.index,site.point);},offset*150);
+    }
+    return;
+  }
   if(drag){const moved=drag.moved;drag=null;keys.clear();if(moved)return;}
   const i=pick(e);if(i==null)return;
   selected=i;point=pick.world(e);
   if(pendingOrder){sendOrder(pendingOrder,point);pendingOrder='';return;}
   if(placing){action('build',blueprint,i,{...point,rotation});return;}
+  const ally=game.war.units.find(u=>u.side==='ally'&&Math.hypot(u.x-point.x,u.y-point.y)<18);
+  if(ally){if(!e.shiftKey)selectedUnits.clear();selectedUnits.add(ally.id);inspect('army');return;}
   inspect('land');canvas.focus();
 };
 canvas.oncontextmenu=e=>{if(!game||!pick)return;e.preventDefault();const i=pick(e);if(i!=null)action('gather',null,i,pick.world(e));};
@@ -520,6 +597,7 @@ window.addEventListener('keydown',e=>{
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(key)){e.preventDefault();keys.add(key);return;}
   if(e.repeat)return;
   if(key==='f'){e.preventDefault();action('strike',undefined,game.pos);}
+  if(key==='p'){pref.pathDebug=!pref.pathDebug;storePrefs();feedback(pref.pathDebug?'Rutas y obstáculos visibles.':'Depuración oculta.');}
   if(key==='g')inspect('army');
   if(key==='e')gather();
   if(key==='b')inspect('build');

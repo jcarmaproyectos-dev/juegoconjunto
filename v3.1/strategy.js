@@ -1,5 +1,7 @@
 // Strategic rules are shared by the local simulation and the authoritative world.
 import {size,id,distance,prices} from './world.js';
+import {caravanStatus,prepareCaravan,travelCaravanDay} from './caravan.js';
+export {caravanDestination,caravanPosition} from './caravan.js';
 
 const provinces=['Páramos','Marcas','Valles','Puertos','Altos'];
 const districts=['de Ceniza','de Cal','de Bruma','del Fresno','de Sal'];
@@ -18,7 +20,7 @@ export function soldiers(s){return Math.min(s.pop-1,s.strategy?.soldiers||0);}
 export function realmInfo(s,i){
   const c=s.cells[i],q=i%size,r=Math.floor(i/size);
   const control=c.owned?Math.max(5,100-distance(capital(s),i)*5+(c.road?15:0)):0;
-  return {province:provinces[Math.floor(q/8)%5]+' '+districts[Math.floor(r/8)%5],control:Math.min(100,control),relation:s.strategy?.relation||'neutral',soldiers:soldiers(s),occupation:c.occupation||0,cargo:s.strategy?.caravan ? 'Caravana a Albar · '+s.strategy.caravan.step+'/'+(s.strategy.caravan.route.length-1)+' hexágonos' : ''};
+  return {province:provinces[Math.floor(q/8)%5]+' '+districts[Math.floor(r/8)%5],control:Math.min(100,control),relation:s.strategy?.relation||'neutral',soldiers:soldiers(s),occupation:c.occupation||0,cargo:caravanStatus(s)};
 }
 // Scarcity increases the bid and ask together. Albar charges neutral partners a customs duty.
 export function marketPrice(s,key,buy){
@@ -28,28 +30,6 @@ export function marketPrice(s,key,buy){
   const bid=Math.max(1,Math.round(value*(1+scarcity)));
   return bid+(buy&&s.strategy?.relation!=='aliado'?1:0);
 }
-// Dijkstra across the six axial neighbors. Rivers are crossed by ferry.
-function caravanRoute(s,start,goal){
-  const frontier=[[0,start]],previous=new Map(),best=new Map([[start,0]]);
-  while(frontier.length){
-    frontier.sort((a,b)=>b[0]-a[0]);
-    const [cost,i]=frontier.pop();
-    if(i===goal){
-      const route=[goal];
-      while(route[0]!==start)route.unshift(previous.get(route[0]));
-      return route;
-    }
-    if(cost>best.get(i))continue;
-    for(const [dq,dr] of [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]]){
-      const q=i%size+dq,r=Math.floor(i/size)+dr;
-      if(q<0||q>=size||r<0||r>=size)continue;
-      const j=id(q,r),c=s.cells[j],next=cost+(c.road?1:c.terrain==='agua'?6:c.terrain==='sierra'?4:2);
-      if(next>=(best.get(j)??Infinity))continue;
-      best.set(j,next);previous.set(j,i);frontier.push([next,j]);
-    }
-  }
-  return [];
-}
 export function strategyAct(s,i,action,key){
   if(!['road','pact','levy','demobilize','siege','dispatch'].includes(action))return null;
   const c=s.cells[i],government=initStrategy(s);
@@ -58,10 +38,10 @@ export function strategyAct(s,i,action,key){
     if(government.caravan)return 'La carreta ya está en ruta.';
     const payment=3*marketPrice(s,key,false);
     if(s.stock[key]<3||s.npcGold<payment)return 'Se necesitan 3 unidades disponibles y fondos en Albar.';
-    const route=caravanRoute(s,capital(s),id(32,19));
-    if(route.length<2)return 'No hay conexión con Albar.';
+    const cargo=prepareCaravan(s,key,payment);
+    if(!cargo)return 'No hay camino abierto al puesto de Albar.';
     s.stock[key]-=3;s.npcGold-=payment;
-    government.caravan={key,payment,route,step:0};
+    government.caravan=cargo;
     return 'Caravana en marcha. Cobrarás contra entrega.';
   }
   if(action==='pact'){
@@ -97,12 +77,8 @@ export function strategyDay(s){
   const government=initStrategy(s);
   government.soldiers=soldiers(s);
   const cargo=government.caravan;
-  if(cargo){
-    const cell=s.cells[cargo.route[cargo.step]];
-    cargo.step=Math.min(cargo.route.length-1,cargo.step+(cell.road?3:cell.terrain==='agua'?1:2));
-    if(cargo.step===cargo.route.length-1){
-      s.npc[cargo.key]+=3;s.gold+=cargo.payment;delete government.caravan;
-    }
+  if(cargo && travelCaravanDay(s,cargo)){
+    s.npc[cargo.key]+=3;s.gold+=cargo.payment;delete government.caravan;
   }
   for(const c of s.cells){
     if(!c.occupation)continue;

@@ -214,7 +214,9 @@ export function paintBanner(g,faction){
 export function paintBattleUnit(g,unit,faction,time){
   const hostile=unit.side==='enemy', p=factionPalette(faction);
   const captain=unit.kind==='captain';
-  const working=unit.order==='attack'||unit.order==='charge'||unit.swing>0;
+  const interval=unit.kind==='archer'?1.5:1.05;
+  const elapsed=interval-unit.cooldown;
+  const action=unit.cooldown>0&&elapsed>=-.08&&elapsed<.5?{type:'strike',progress:Math.max(0,elapsed*2)}:null;
   const role=unit.kind==='archer'?'archer':unit.kind==='scout'?'scout':'guard';
   const facing=unit.facing===-1?-1:1;
   g.save();
@@ -222,7 +224,7 @@ export function paintBattleUnit(g,unit,faction,time){
   rect(g,-8,1,16,2,mark);
   rect(g,-5,3,10,1,mark);
   g.scale(facing,1);
-  paintPerson(g,{color:p.cloth,time,moving:unit.order!=='hold'&&!working,role,working,variant:captain?1:0,faction});
+  paintPerson(g,{color:p.cloth,time,moving:unit.moving===true&&!action,role,action,variant:captain?1:0,faction});
   if(captain)standard(g,-12,-30,p,faction);
   g.restore();
 
