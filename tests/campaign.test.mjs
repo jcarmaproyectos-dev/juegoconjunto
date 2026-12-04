@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as W from '../docs/v3/world.js';
-import {inBattle} from '../docs/v3/war.js';
+import * as W from '../docs/v3.1/world.js';
+import {inBattle} from '../docs/v3.1/war.js';
 
 const create = (faction='cristiano', difficulty='facil') =>
   W.create(71443,{faction,difficulty,duration:120,tutorial:true});
@@ -20,7 +20,7 @@ for(const faction of ['cristiano','moro']){
     assert.equal(s.war.phase,'NOT_STARTED');
     for(let i=0;i<3;i++)assert.match(W.act(s,s.pos,'recruit','militia'),/entrenamiento/);
     assert.equal(s.stock.tools,0);
-    for(const offset of [29,64])assert.match(W.act(s,s.pos,'build','tower',{...home,x:home.x+offset}),/en servicio/);
+    for(const dy of [-50,50])assert.match(W.act(s,s.pos,'build','tower',{x:home.x+75,y:home.y+dy}),/en servicio/);
     until(s,()=>s.war.phase==='WARNING');
     assert.equal(s.day,1);
     assert.equal(s.war.units.filter(u=>u.side==='ally').length,3);

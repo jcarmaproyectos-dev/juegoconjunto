@@ -1,12 +1,12 @@
-import {findHexPath} from './hex.js';
-import {axial, center, id, indexAt, size, workforce} from './world.js';
+import {findRoute,navigationStamp,nearestWalkable} from './navigation.js';
+import {center, id, indexAt, workforce} from './world.js';
 import {soldiers} from './strategy.js';
 
 const capital = id(19, 19);
 const maximumSprites = 48;
 const caches = new WeakMap();
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const index = ({q, r}) => q >= 0 && q < size && r >= 0 && r < size ? id(q, r) : -1;
+const walkers={side:'civilian',radius:4};
 const colors = {
   farm: '#b18a46', field: '#a89553', forest: '#4b8270', saw: '#628575',
   mine: '#6f6695', quarry: '#879394', coalpit: '#535b65', forge: '#907aa7',
@@ -34,14 +34,6 @@ function door(site, offset = 0) {
   return indexAt(entrance.x, entrance.y) === site.cellIndex
     ? entrance
     : {x: site.x, y: site.y};
-}
-
-function routeBetween(state, startCell, endCell) {
-  const path = findHexPath(axial(startCell), axial(endCell), point => {
-    const cell = state.cells[index(point)];
-    return cell?.owned && cell.terrain !== 'agua';
-  });
-  return path.map(point => center(index(point)));
 }
 
 function makeSchedule(waypoints, speed, working) {
@@ -90,28 +82,30 @@ function makePopulation(state, {houses, jobs}) {
     const nearbyCell = state.cells[indexAt(nearby.x, nearby.y)];
     const stroll = indexAt(nearby.x, nearby.y) === startCell && nearbyCell.terrain !== 'agua'
       ? nearby : center(startCell);
-    const path = job && startCell !== job.cellIndex ? routeBetween(state, startCell, job.cellIndex) : [];
-    const waypoints = !job ? [start, stroll]
-      : startCell === job.cellIndex || path.length ? [start, ...path, door(job)]
-        : [center(job.cellIndex), door(job)];
+    const origin=nearestWalkable(state,start,walkers)||nearestWalkable(state,camp,walkers);
+    const target=nearestWalkable(state,job?door(job):stroll,walkers);
+    if(!origin)return null;
+    const path=target?findRoute(state,origin,target,walkers):null;
+    const waypoints=[origin,...(path?.points||[])];
     const role = isGuard ? 'guard' : job?.key ?? 'civilian';
     const color = colors[role] ?? civilianColors[i % civilianColors.length];
     const phase = i * 1397 + (state.seed >>> 0) % 2800;
     return {
       id: i, role, color, phase, jobCellIndex: job?.cellIndex, jobStructureIndex: job?.structureIndex,
-      ...makeSchedule(waypoints, 42 + (i % 5) * 5, job?.active),
+      ...makeSchedule(waypoints, 42 + (i % 5) * 5, job?.active&&path?.reached),
     };
-  });
+  }).filter(Boolean);
 }
 
 // Render-only schedules are rebuilt when population, mobilisation or construction change.
 export function populationAt(state, time) {
   let cached = caches.get(state);
-  if (!cached || cached.pop !== state.pop || cached.military !== soldiers(state) || time >= cached.checkAt) {
+  const stamp=navigationStamp(state);
+  if (!cached || cached.pop !== state.pop || cached.military !== soldiers(state) || cached.stamp!==stamp || time >= cached.checkAt) {
     const sites = settlementSites(state);
     const layout = JSON.stringify(sites);
-    if (!cached || cached.layout !== layout || cached.pop !== state.pop || cached.military !== soldiers(state)) {
-      cached = {pop: state.pop, military: soldiers(state), layout, plans: makePopulation(state, sites)};
+    if (!cached || cached.stamp!==stamp || cached.layout !== layout || cached.pop !== state.pop || cached.military !== soldiers(state)) {
+      cached = {stamp,pop: state.pop, military: soldiers(state), layout, plans: makePopulation(state, sites)};
       caches.set(state, cached);
     }
     cached.checkAt = time + 500;

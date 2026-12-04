@@ -27,7 +27,12 @@ function drawTool(g, kind, swing, arm) {
   g.rotate(swing);
   pixel(g,0,-12,2,18,'#372e26');
   pixel(g,1,-11,1,16,'#a37750');
-  if (kind==='axe') {
+  if (kind==='sword') {
+    pixel(g,-3,-9,8,2,'#bba46d');
+    pixel(g,0,-23,3,14,'#738e94');
+    pixel(g,1,-23,1,13,'#e1ece0');
+    pixel(g,1,-24,1,1,'#e1ece0');
+  } else if (kind==='axe') {
     pixel(g,1,-13,6,6,'#46585d');
     pixel(g,2,-13,5,2,'#adc7c2');
     pixel(g,5,-11,3,4,'#d7e0cc');
@@ -70,7 +75,9 @@ export function paintPerson(g,{color,time,moving=false,role='traveler',working=f
   const walking=moving&&!action;
   const stride=walking?[-2,0,2,0][Math.floor(time/90)%4]:0;
   const step=Math.abs(stride)>1?-1:0;
+  const strike=action?.type==='strike';
   const workSwing=action?Math.sin(action.progress*Math.PI*2):working?Math.sin(time/140):0;
+  const swingAngle=strike?-1.35+Math.sin(Math.PI*action.progress)*2.5:-.43+workSwing*.8;
   const [shadow,mid,highlight]=cloth(color);
   const [skinShade,skin]=skins[variant%skins.length];
   const arm=Math.round(workSwing*3);
@@ -88,7 +95,7 @@ export function paintPerson(g,{color,time,moving=false,role='traveler',working=f
   pixel(g,4,-2-stride,3,1,'#8e7357');
 
   g.save();
-  g.translate(0,step);
+  g.translate(strike?Math.round(Math.sin(Math.PI*action.progress)*3):0,step);
   // Coat and folds retain a silhouette while walking or working.
   pixel(g,-5,-20,11,3,shadow);
   pixel(g,-7,-17,14,9,shadow);
@@ -141,12 +148,12 @@ export function paintPerson(g,{color,time,moving=false,role='traveler',working=f
       pixel(g,-10,-14,1,5,'#c6ad75');pixel(g,-11,-10,5,1,'#c6ad75');
     }
     pixel(g,-10,-7,4,2,'#706044');
-    drawTool(g,'spear',.08,0);
+    drawTool(g,'spear',strike?swingAngle:.08,arm);
   } else {
-    const tool=action?.type==='build'?'hammer':action?.type==='gather'
+    const tool=strike?(archer?'bow':'sword'):action?.type==='build'?'hammer':action?.type==='gather'
       ? source==='stone'||source==='ore'?'pick':source==='food'?'sickle':'axe'
       : archer?'bow':working?workTools[role]:undefined;
-    drawTool(g,tool,tool?-.43+workSwing*.8:0,arm);
+    drawTool(g,tool,tool?swingAngle:0,arm);
   }
   g.restore();
 }

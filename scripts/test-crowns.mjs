@@ -58,13 +58,43 @@ try{
   b.send({type:'action',action:'diplomacy',key:'acceptTrade',i:sb.pos,point:{target:sa.kingdomId}});
   await a.next(m=>m.realm?.kingdoms?.some(r=>r.id===sb.kingdomId&&r.relation==='trade'));
 
+  await wait(140);
+  a.send({type:'action',action:'withdraw',i:sa.pos,key:'wood'});
+  const pack=await a.next(m=>m.message==='Una unidad en la mochila.');
+  assert.equal(pack.realm.player.pack.wood,1);
+  assert.equal(pack.realm.stock.wood,bought.realm.stock.wood-1);
+  await wait(140);
+  a.send({type:'action',action:'deposit',i:sa.pos,key:'wood'});
+  const stock=await a.next(m=>m.message==='Una unidad depositada.');
+  assert.equal(stock.realm.stock.wood,bought.realm.stock.wood);
+
   a.ws.close();
   await once(a.ws,'close');
   const reconnect=await join(cookie);
   assert.equal(reconnect.welcome.state.kingdomId,sa.kingdomId);
   assert.deepEqual(reconnect.welcome.state.stock,bought.realm.stock);
   assert.equal(reconnect.welcome.state.capital,sa.capital);
-  console.log('V3: reinos independientes, calendario común, comercio, tratado y reconexión verificados.');
+  reconnect.send({type:'action',action:'recruit',i:sa.pos,key:'militia'});
+  await reconnect.next(m=>m.message?.includes('entrenamiento'));
+  let unit;
+  for(let i=0;i<9&&!unit;i++){
+    await wait(800);
+    reconnect.send({type:'sync'});
+    const frame=await reconnect.next(m=>m.realm?.war);
+    unit=frame.realm.war.units.find(u=>u.side==='ally');
+  }
+  assert.ok(unit);
+  reconnect.send({type:'action',action:'order',i:sa.pos,key:'move',
+    point:{x:unit.x+65,y:unit.y,ids:[unit.id]}});
+  await reconnect.next(m=>m.message?.includes('Orden recibida'));
+  let next;
+  for(let i=0;i<6&&(!next||next.x-unit.x<30);i++){
+    await wait(800);
+    reconnect.send({type:'sync'});
+    next=(await reconnect.next(m=>m.realm?.war)).realm.war.units.find(u=>u.id===unit.id);
+  }
+  assert.ok(next.x-unit.x>=30,'Desplazamiento autorizado en el servidor');
+  console.log('V3: reinos independientes, calendario, tratado, mochila, reconexión y movimiento de tropas verificados.');
 }finally{
   for(const socket of active)socket.terminate();
 }

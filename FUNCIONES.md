@@ -1,11 +1,11 @@
-# Guía de Kingdoms of Ash V3.0
+# Guía de Kingdoms of Ash V3.1
 
 **Moros y Cristianos · La guerra de los reinos** transcurre en una Iberia medieval alternativa. Los dos bandos pueden construir, comerciar, defenderse y negociar. Elige un señorío cristiano o una taifa andalusí para cambiar el estandarte, la arquitectura y un pequeño lote de suministros iniciales.
 
-- [Jugar a V3.0 en GitHub Pages](https://jcarmaproyectos-dev.github.io/juegoconjunto/?v=3.0)
+- [Jugar a V3.1 en GitHub Pages](https://jcarmaproyectos-dev.github.io/juegoconjunto/?v=3.1)
 - [Abrir el archivo V2.2](https://jcarmaproyectos-dev.github.io/juegoconjunto/v2.2.html)
 - [Leer las instrucciones técnicas y los comandos de prueba](README.md)
-- [Descargar el escudo del juego](docs/v3/assets/escudo.png)
+- [Descargar el escudo del juego](docs/v3.1/assets/escudo.png)
 
 ## Modos disponibles
 
@@ -81,4 +81,16 @@ GitHub Pages sirve la partida local. El despliegue público del Worker está pen
 
 ## Evidencia
 
-Las capturas de la campaña y del menú están en [evidence/v3](evidence/v3/). Las pruebas automatizadas se pueden repetir con los comandos del [README](README.md).
+Las capturas del almacén, la depuración y el asedio están en [evidence/v3.1](evidence/v3.1/). El [archivo de capturas V3.0](evidence/v3/) conserva la campaña y el menú anteriores. Las pruebas automatizadas se pueden repetir con los comandos del [README](README.md).
+
+## Cambios de navegación y combate en V3.1
+
+- Las tropas planifican un corredor de hexágonos y calculan el recorrido físico alrededor de los troncos, rocas, edificios y tramos defensivos. Las rutas se guardan en memoria y se vuelven a calcular cuando cambia el terreno transitable o una unidad deja de avanzar. Si el destino está bloqueado, las unidades se aproximan hasta un punto transitable.
+- Cada integrante recibe un destino distinto. Las columnas se estrechan en los pasos estrechos y se despliegan cerca del destino. Los aliados abren sus puertas al cruzar el hueco; una muralla entera impide el paso. Los enemigos rodean o golpean una fortificación que bloquea su ruta.
+- Los aldeanos y las caravanas usan la misma malla física. Si se corta el paso terrestre, la caravana conserva la carga mientras espera una ruta. Los caminos se conectan con entradas y puertas.
+- Los muros se colocan en los lados del hexágono, las torres en los vértices y las puertas reemplazan un tramo. Arrastra para colocar varios tramos. El plano indica si es posible construir.
+- Pulsa **P** para mostrar rutas, obstáculos y unidades bloqueadas. En el cliente online la vista muestra una estimación local de la ruta para evitar trabajo adicional en el servidor.
+- Pulsa **F** para atacar. Los jugadores muestran el espadazo y las tropas animan sus armas al usar un ataque. Los arqueros tienen flechas visibles.
+- El almacén usa sprites originales y distingue existencias, carga en ruta y mochila. La mochila admite 12 unidades. Puedes transferir una unidad a la vez desde el campamento, un almacén o un granero propio. Al recolectar, el aviso flotante muestra el total confirmado en el almacén.
+
+La simulación de navegación es compartida por el cliente local y el Worker. El despliegue público del modo online requiere credenciales de Cloudflare.

@@ -1,13 +1,18 @@
-import * as W from '../docs/v3/world.js';
+import {invalidateNavigation} from '../docs/v3.1/navigation.js';
+import * as W from '../docs/v3.1/world.js';
 
 const seed=4137, duration=720, limit=16, checkpointInterval=10000;
-const supported=new Set('gather build buy sell claim tax eat drink rest road pact levy demobilize siege dispatch recruit order strike repair gate relief recover'.split(' '));
+const supported=new Set('gather build buy sell withdraw deposit claim tax eat drink rest road pact levy demobilize siege dispatch recruit order strike repair gate relief recover'.split(' '));
 const deny=(message,status)=>new Response(message,{status,headers:{'Cache-Control':'no-store'}});
 const stringify=JSON.stringify;
 const clipped=(s,max)=>typeof s==='string'?s.trim().slice(0,max):'';
 const core=s=>{const {cells,kingdoms,globalCalendar,...saved}=s;return saved;};
 const land=(c,owner)=>({...c,owned:Boolean(owner&&c.owner===owner)});
 const send=(ws,m)=>{if(ws.readyState===1)ws.send(stringify(m));};
+function tileGeometry(cell){
+  return stringify([cell.owner,cell.terrain,cell.reserve,cell.harvest,
+    cell.structures?.map(site=>[site.key,site.x,site.y,site.segment,site.hp===0,!!site.open])]);
+}
 function splitStates(sql){return sql.exec('SELECT id,name,faction,capital FROM realms ORDER BY rowid').toArray();}
 
 export class CrownWorld {
@@ -21,6 +26,7 @@ export class CrownWorld {
     this.epoch=this.sql.exec('SELECT epoch FROM config').one().epoch;
     this.cells=W.create(seed,{mapType:'peninsula',tutorial:false}).cells.map(c=>({...c,owned:false,owner:null,build:undefined,structures:[]}));
     for(const {i,data} of this.sql.exec('SELECT * FROM tiles'))this.cells[i]=JSON.parse(data);
+    this.navigationKeys=this.cells.map(tileGeometry);
     this.active=new Map();
   }
   load(id){
@@ -31,8 +37,10 @@ export class CrownWorld {
   }
   save(s,seq){this.sql.exec('UPDATE realms SET data=?,seq=? WHERE id=?',stringify(core(s)),seq,s.kingdomId);}
   setTile(i,c){
+    const geometry=tileGeometry(c),changed=this.navigationKeys[i]!==geometry;
+    this.navigationKeys[i]=geometry;
     this.cells[i]=c;this.sql.exec('INSERT OR REPLACE INTO tiles VALUES (?,?)',i,stringify(c));
-    for(const [id,r] of this.active)r.state.cells[i]=land(c,id);
+    for(const [id,r] of this.active){r.state.cells[i]=land(c,id);if(changed)invalidateNavigation(r.state);}
   }
   assignCapital(){
     const available=i=>!this.cells[i].owner&&this.cells[i].terrain!=='agua'&&!this.cells[i].boss&&this.cells.every((c,j)=>!c.owner||W.distance(i,j)>4);
@@ -110,7 +118,7 @@ export class CrownWorld {
   peers(ws){
     const a=ws.deserializeAttachment();
     return this.ctx.getWebSockets().filter(c=>c!==ws&&c.readyState===1).map(c=>c.deserializeAttachment()).filter(b=>W.distance(a.pos,b.pos)<=10)
-      .map(({id,name,x,y,pos})=>({id,kingdomId:id,name,x,y,pos}));
+      .map(({id,name,x,y,pos,attack})=>({id,kingdomId:id,name,x,y,pos,attack:attack&&Date.now()-attack<500?attack:undefined}));
   }
   notifyRealm(id){
     const r=this.load(id);
@@ -181,13 +189,15 @@ export class CrownWorld {
       const old=this.cells[i];if(old.owner&&old.owner!==a.id)continue;
       this.setTile(i,{...c,owner:c.owned?a.id:null,owned:false});changed.push(i);
     }
+    const swing=m.type==='action'&&m.action==='strike'&&['Golpe certero.','No hay enemigos al alcance.'].includes(message);
+    if(swing)a.attack=now;
     r.seq=a.seq=m.seq;
     if(m.type==='action'||changed.length||now-a.stamp>=checkpointInterval||s.war?.phase!==a.phase){this.save(s,r.seq);a.stamp=now;}
     a.phase=s.war?.phase;Object.assign(a,{x:s.player.x,y:s.player.y,pos:s.pos});ws.serializeAttachment(a);
     this.broadcastLand(changed);
     const realm=(sim||m.type==='action')?{...core(s),globalCalendar:this.clock(now)}:{pos:s.pos,player:s.player};
     send(ws,{type:'patch',realm,cells:[],peers:this.peers(ws),message});
-    if(m.type==='move')for(const other of this.ctx.getWebSockets())if(other!==ws&&W.distance(other.deserializeAttachment().pos,s.pos)<=11)send(other,{type:'presence',peers:this.peers(other)});
+    if(m.type==='move'||swing)for(const other of this.ctx.getWebSockets())if(other!==ws&&W.distance(other.deserializeAttachment().pos,s.pos)<=11)send(other,{type:'presence',peers:this.peers(other)});
   }
 }
 function stringifyCell(c){return JSON.stringify(c);}

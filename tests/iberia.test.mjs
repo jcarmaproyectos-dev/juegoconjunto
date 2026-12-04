@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateIberia,FACTIONS,factionProfile} from '../docs/v3/iberia.js';
+import {generateIberia,FACTIONS,factionProfile} from '../docs/v3.1/iberia.js';
 
 test('la península conserva mares, cordilleras, vegas, meseta y secanos',()=>{
   const map=generateIberia(71);

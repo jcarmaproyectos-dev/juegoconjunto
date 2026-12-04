@@ -29,7 +29,7 @@ def run(folder):
             page = context.new_page()
             page.set_default_timeout(5000)
             page.on("pageerror", lambda e: errors.append(str(e)))
-            page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 and "/juegoconjunto/v3/" in r.url else None)
+            page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 and "/juegoconjunto/v3.1/" in r.url else None)
 
             def intercept(route):
                 if urlsplit(route.request.url).netloc == urlsplit(origin).netloc:
@@ -44,7 +44,7 @@ def run(folder):
                 expect(page.get_by_text("Moros y Cristianos", exact=True)).to_be_visible()
                 expect(page.locator("#campaign")).to_be_enabled()
                 page.wait_for_function("document.querySelector('.sigil img')?.naturalWidth === 192")
-                assert page.locator("link[rel=icon]").get_attribute("href") == "./v3/assets/escudo.png"
+                assert page.locator("link[rel=icon]").get_attribute("href") == "./v3.1/assets/escudo.png"
                 snap(page, folder, "menu")
             exercise(page, folder, faction)
             assert not errors, errors
@@ -70,6 +70,23 @@ def exercise(page, folder, faction):
     snap(page, folder, "mundo-" + faction)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     expect(page.locator("#map")).to_be_visible()
+    page.keyboard.press("e")
+    expect(page.locator(".pickup")).to_contain_text("Almacén:")
+    expect(page.locator(".pickup img")).to_be_visible()
+    snap(page, folder, "recoleccion-" + faction)
+    page.keyboard.press("f")
+    expect(page.locator("#notice")).to_contain_text("No hay enemigos al alcance")
+    snap(page, folder, "ataque-" + faction)
+    page.keyboard.press("p")
+    expect(page.locator("#notice")).to_contain_text("Rutas y obstáculos visibles")
+    snap(page, folder, "depuracion-" + faction)
+    page.keyboard.press("p")
+    page.keyboard.press("i")
+    expect(page.get_by_text("Almacén del reino", exact=True)).to_be_visible()
+    page.wait_for_function("""() => [...document.querySelectorAll('.stock-slot img')]
+      .length === 10 && [...document.querySelectorAll('.stock-slot img')].every(img => img.naturalWidth === 24)""")
+    snap(page, folder, "almacen-" + faction)
+    page.locator("#closeDrawer").click()
     page.locator("#army").click()
     snap(page, folder, "ejercito-" + faction)
     expect(page.get_by_role("button", name="Reclutar miliciano", exact=False)).to_be_visible()
@@ -92,8 +109,9 @@ def siege(page, folder):
     page.keyboard.press("b")
     page.get_by_label("Edificio", exact=True).select_option("tower")
     page.get_by_role("button", name="Colocar Torre", exact=True).click()
-    for x in (745, 779):
-        page.mouse.click(x, 450)
+    # The two eastern vertices of the capital at the initial camera scale.
+    for y in (396, 504):
+        page.mouse.click(814, y)
         expect(page.locator("#notice")).to_contain_text("Torre en servicio")
     page.get_by_role("button", name="Reino", exact=False).click()
     page.get_by_label("Velocidad", exact=True).select_option("4")
@@ -106,7 +124,7 @@ def siege(page, folder):
     page.get_by_role("button", name="Guardar partida", exact=True).click()
     expect(page.locator("#dialog")).to_contain_text("Partida guardada")
     assert page.evaluate("""async () => {
-      const storage=await import('./v3/saves.js');
+      const storage=await import('./v3.1/saves.js');
       const [slot]=await storage.listSaves();
       const state=await storage.loadSave(slot.id);
       return state.day===2&&state.war.units.some(unit=>unit.side==='enemy');

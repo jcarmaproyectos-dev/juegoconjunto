@@ -1,8 +1,8 @@
 # Kingdoms of Ash · Moros y Cristianos
 
-V3.0, campaña de fundación, asedio y reconstrucción en una Península Ibérica alternativa. El mapa y las unidades conservan el movimiento continuo sobre hexágonos de las versiones anteriores.
+V3.1, campaña de fundación, asedio y reconstrucción en una Península Ibérica alternativa. El mapa y las unidades conservan el movimiento continuo sobre hexágonos de las versiones anteriores.
 
-[Guía completa de funciones, edificios y modos](FUNCIONES.md) · [Jugar en GitHub Pages](https://jcarmaproyectos-dev.github.io/juegoconjunto/?v=3.0) · [Escudo del juego](docs/v3/assets/escudo.png)
+[Guía completa de funciones, edificios y modos](FUNCIONES.md) · [Jugar en GitHub Pages](https://jcarmaproyectos-dev.github.io/juegoconjunto/?v=3.1) · [Escudo del juego](docs/v3.1/assets/escudo.png)
 
 ## Empezar
 
@@ -19,6 +19,7 @@ En la segunda jornada llegan exploradores, dos oleadas y un capitán. Selecciona
 | WASD, flechas, Mayús | Caminar y correr |
 | E, clic derecho | Recolectar |
 | F, G | Golpear de cerca y abrir Ejército |
+| P | Mostrar rutas, obstáculos y unidades bloqueadas |
 | B, R | Elegir un plano y girarlo |
 | C, V, X | Comer, beber cerca de agua y descansar |
 | J, M, I | Diario, mapa estratégico e inventario |
@@ -44,7 +45,7 @@ V3 guarda en una base IndexedDB separada. Puedes importar un archivo exportado e
 | `python scripts/visual-v3.py --screenshots evidence/v3` | Prueba en Chromium el flujo V3 local y captura pantallas |
 | `npm run lint && npm run typecheck && npm run build` | Comprueba sintaxis, tipos de protocolo y empaqueta el Worker sin publicarlo |
 
-El mapa, el combate y la simulación están en `docs/v3/`. El cliente Canvas 2D usa esos módulos directamente. El mismo motor ejecuta las reglas en `server/crowns.mjs`, un Durable Object SQLite con reino, inventario, capital y campaña propios por sesión. Comparte las parcelas y un calendario global, y cada campaña se simula durante la conexión. Los tratados de alianza y comercio requieren aceptación. El PvP de V3 tiene protección inicial y ocupación por parcelas. La V2.2 mantiene su objeto y su protocolo originales.
+El mapa, el combate y la simulación están en `docs/v3.1/`. El cliente Canvas 2D usa esos módulos directamente. El mismo motor ejecuta las reglas en `server/crowns.mjs`, un Durable Object SQLite con reino, inventario, capital y campaña propios por sesión. Comparte las parcelas y un calendario global, y cada campaña se simula durante la conexión. Los tratados de alianza y comercio requieren aceptación. El PvP de V3 tiene protección inicial y ocupación por parcelas. La V2.2 mantiene su objeto y su protocolo originales.
 
 ## Cloudflare y límites
 
